@@ -10,6 +10,15 @@ players. Every release block is a `## Date: Title` heading, then a one-line
 regenerated `project/scripts/release_data.gd`; `tests/test_release_notes.gd`
 fails if the two disagree.
 
+## November 28: A fountain in the pond
+> A floating fountain now plays in the pond where the ditch comes in, with five spray patterns and coloured lights you can change.
+- **Where it is.** Out in the open water off the pipe where the ditch empties into the pond. It floats on the water and rises and falls with the pond.
+- **Five spray patterns.** A tall geyser, a crown, three tiers, low arches, and a dancing routine that chases round the ring, swells, takes turns and ends in a tall finale.
+- **Lights.** A lamp under each jet lights the water. Pick white, warm, red, amber, green, aqua, blue, purple or rainbow, and steady, pulse, chase, colour wheel, twinkle or follow the water. There are three brightness steps.
+- **On, off or Auto.** On Auto, the lights come on after sunset and go off before sunrise.
+- **Needs water.** The pump only runs once the pond has water over it. Open the weir or pick a pond level in the sky menu.
+- **In the sky menu.** Press G and use the new Fountain section to switch the pump and choose the patterns, colours and lights.
+
 ## November 26: A cartoon workshop in the garage
 > The garage is now a cluttered mad-scientist workshop, drawn like a cartoon with thick black outlines.
 - **A long workbench wall.** Navy cabinets with a door hanging open, a pegboard of gears and spools, a big corkboard of notes joined by red-pinned string, a wall clock and a mountain calendar, and on the counter a pickle, flasks on tripods, a parts cabinet and a radio.

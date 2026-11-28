@@ -7,6 +7,7 @@ const CN := preload("res://scripts/constellation_names.gd")
 const SkyMath := preload("res://scripts/sky_math.gd")
 const Weather := preload("res://scripts/weather.gd")
 const TimeOfDay := preload("res://scripts/time_of_day.gd")
+const FountainMath := preload("res://scripts/fountain_math.gd")
 const ControlsOverlay := preload("res://scripts/controls_overlay.gd")
 
 var _failures := 0
@@ -272,8 +273,63 @@ func _test_scene() -> void:
 	_check(not tod.is_starlink_running(), "the train ends")
 	weather.set_weather("thunderstorm", true)
 	_check(not tod.start_starlink(), "no Starlink train under storm cloud")
+	await _test_fountain(main, menu)
 	main.queue_free()
 	await process_frame
+
+## The Fountain section (D-202).
+func _test_fountain(main: Node, menu: Node) -> void:
+	var fountain: Node = main.get_node("Fountain")
+	var water: Node = main.get_node("Water")
+	menu.set_open(true)
+	await process_frame
+	_check(menu._fountain == fountain and menu._fountain_status != null, "the menu has a Fountain section")
+	_check(menu._fountain_pattern_buttons.size() == FountainMath.PATTERNS.size() and menu._fountain_color_buttons.size() == FountainMath.COLORS.size() and menu._fountain_light_pattern_buttons.size() == FountainMath.LIGHT_PATTERNS.size() and menu._fountain_mode_buttons.size() == FountainMath.LIGHT_MODES.size() and menu._fountain_brightness_buttons.size() == FountainMath.BRIGHTNESS.size(), "a button for every fountain choice")
+	_check((menu._fountain_pump_button as Button).focus_mode == Control.FOCUS_ALL and (menu._fountain_color_buttons["blue"] as Button).focus_mode == Control.FOCUS_ALL, "fountain buttons take focus for a controller")
+	# Status follows the pond.
+	menu.set_pond(0.0)
+	_check(menu._fountain_status.text == "Pond too low", "an empty pond says so: '%s'" % menu._fountain_status.text)
+	menu.set_pond(1.0)
+	_check(menu._fountain_status.text == "Running", "a full pond runs: '%s'" % menu._fountain_status.text)
+	# The pump.
+	var was: bool = fountain.pump_on
+	menu.toggle_fountain()
+	_check(fountain.pump_on == not was, "the pump button flips the pump")
+	if fountain.pump_on:
+		menu.toggle_fountain()
+	_check(menu._fountain_status.text == "Pump off" and menu._fountain_pump_button.text == "Pump\noff" and not menu._fountain_pump_button.button_pressed, "pump off shows in the status and button")
+	menu.choose_fountain_pattern("arches")
+	_check(fountain.pattern == "arches" and fountain.pump_on, "picking a pattern turns the pump on")
+	_check(menu._fountain_pump_button.text == "Pump\non" and menu._fountain_pump_button.button_pressed, "the pump button follows")
+	for p in FountainMath.PATTERNS:
+		menu.choose_fountain_pattern(p[0])
+		_check(fountain.pattern == p[0], "pattern %s is picked" % p[0])
+		for key in menu._fountain_pattern_buttons:
+			_check((menu._fountain_pattern_buttons[key] as Button).button_pressed == (key == p[0]), "only %s is marked among patterns" % p[0])
+	for m in FountainMath.LIGHT_MODES:
+		menu.choose_fountain_light_mode(m[0])
+		_check(fountain.light_mode == m[0] and (menu._fountain_mode_buttons[m[0]] as Button).button_pressed, "light mode %s is picked and marked" % m[0])
+	for c in FountainMath.COLORS:
+		menu.choose_fountain_color(c[0])
+		_check(fountain.light_color == c[0] and (menu._fountain_color_buttons[c[0]] as Button).button_pressed, "colour %s is picked and marked" % c[0])
+	_check(not (menu._fountain_color_buttons["white"] as Button).button_pressed, "only one colour is marked")
+	for p in FountainMath.LIGHT_PATTERNS:
+		menu.choose_fountain_light_pattern(p[0])
+		_check(fountain.light_pattern == p[0] and (menu._fountain_light_pattern_buttons[p[0]] as Button).button_pressed, "light pattern %s is picked and marked" % p[0])
+	for i in FountainMath.BRIGHTNESS.size():
+		menu.choose_fountain_brightness(i)
+		_check(fountain.brightness == i and (menu._fountain_brightness_buttons[i] as Button).button_pressed, "brightness %d is picked and marked" % i)
+	# A change made behind the menu's back is shown on the next refresh.
+	fountain.set_light_color("aqua")
+	menu.refresh()
+	_check((menu._fountain_color_buttons["aqua"] as Button).button_pressed and not (menu._fountain_color_buttons["rainbow"] as Button).button_pressed, "refresh marks the fountain's current colour")
+	# The open panel fits the screen.
+	var viewport_height: float = ProjectSettings.get_setting("display/window/size/viewport_height")
+	var height: float = menu._panel.get_combined_minimum_size().y
+	print("sky menu panel minimum height: %s of %s" % [height, viewport_height])
+	_check(height < viewport_height - 100.0, "the open sky menu fits the screen: %s" % height)
+	menu.set_open(false)
+	water.set_pond_fill(0.0)
 
 func _type(menu: Node, text: String) -> void:
 	for letter in text:
