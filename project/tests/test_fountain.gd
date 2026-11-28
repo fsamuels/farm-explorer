@@ -26,7 +26,7 @@ func _run() -> void:
 
 func _test_jets() -> void:
 	for key in FountainMath.pattern_keys():
-		for t in [0.0, 3.3, 7.1, 12.0, 19.9]:
+		for t in [0.0, 3.3, 7.1, 12.0, 19.9, 23.9]:
 			var jets := FountainMath.jets(key, t)
 			_check(jets.size() == FountainMath.JET_COUNT, "%s gives every jet" % key)
 			var any := false
@@ -163,5 +163,10 @@ func _test_scene() -> void:
 	water.set_pond_fill(0.0)
 	await process_frame
 	_check(not fountain.is_spraying() and fountain.lights_on(), "a dry pond stops the spray, not the lights")
+	fountain.set_light_color("white")
+	fountain.set_light_pattern("follow")
+	fountain.set_brightness(2)
+	await process_frame
+	_check(light.light_energy < 3.0 * 0.2, "follow-the-water lamps stay dim with no spray: %s" % light.light_energy)
 	main.queue_free()
 	await process_frame

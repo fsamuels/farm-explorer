@@ -102,6 +102,9 @@ func _ready() -> void:
 	_water = get_node_or_null(water_path)
 	_fire = get_node_or_null(fire_path)
 	_fountain = get_node_or_null(fountain_path)
+	if _fountain:
+		# Changes made elsewhere show on the buttons too.
+		_fountain.changed.connect(refresh)
 	_build()
 	_panel.visible = false
 

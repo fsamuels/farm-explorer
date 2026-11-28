@@ -9,8 +9,9 @@ extends RefCounted
 
 const RING_JETS := 8
 const JET_COUNT := RING_JETS + 1
-## Metres from the centre jet to the ring jets, and to the lamps.
+## Metres from the centre jet to the ring jets, and to the lamps on the float's rim.
 const RING_RADIUS := 0.55
+const LAMP_RADIUS := 0.74
 const GRAVITY := 9.8
 
 ## The spray patterns, in menu order: key and label.
@@ -144,7 +145,7 @@ static func _dance(t: float) -> Array:
 		_:  # finale: the centre climbs while the ring opens out into arches
 			out[0] = [1.0 + 6.0 * into, 0.0]
 			for i in RING_JETS:
-				out[i + 1] = [1.2 + 1.2 * into, 0.2 + 0.7 * into]
+				out[i + 1] = [1.2 + 1.2 * into, 0.2 + 0.4 * into]
 	return out
 
 ## Launch speed (m/s) for a jet that climbs `height` metres when tilted `tilt`

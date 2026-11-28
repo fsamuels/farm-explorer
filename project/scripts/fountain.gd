@@ -158,7 +158,8 @@ func _update(_delta: float) -> void:
 	var heights := FountainMath.jets(pattern, _time)
 	var ring_heights: Array = []
 	for i in FountainMath.RING_JETS:
-		ring_heights.append(heights[i + 1][0])
+		# "Follow the water" lamps stay dim while nothing sprays.
+		ring_heights.append(heights[i + 1][0] if spraying else 0.0)
 	for i in _jets.size():
 		var p := _jets[i]
 		var h: float = heights[i][0]
@@ -174,7 +175,9 @@ func _update(_delta: float) -> void:
 		p.initial_velocity_min = v * 0.95
 		p.initial_velocity_max = v * 1.03
 		var life := FountainMath.flight_seconds(maxf(h, 0.5)) + 0.3
-		if absf(p.lifetime - life) > p.lifetime * 0.15:
+		# Grow at once so no drop dies in mid-air; shrink only past 15% so
+		# the Dancing pattern doesn't reset it every frame.
+		if life > p.lifetime or p.lifetime - life > p.lifetime * 0.15:
 			p.lifetime = life
 	_splash.emitting = spraying
 	_splash.set_instance_shader_parameter("cut_y", surface - 0.02)
@@ -250,7 +253,7 @@ func _build() -> void:
 		lens.top_radius = 0.07
 		lens.bottom_radius = 0.08
 		lens.height = 0.05
-		var lamp_at := Vector3(cos(a), 0, sin(a)) * 0.74 + Vector3(0, FLOAT_HALF + 0.02, 0)
+		var lamp_at := Vector3(cos(a), 0, sin(a)) * FountainMath.LAMP_RADIUS + Vector3(0, FLOAT_HALF + 0.02, 0)
 		_float.add_child(_mesh(lens, lamp_at, lens_mat, "Lamp%d" % i))
 
 	_splash = _make_splash()
