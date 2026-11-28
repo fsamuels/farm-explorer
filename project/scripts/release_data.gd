@@ -6,6 +6,18 @@ const DATA := {
 	"entries": [
 		{
 			"bullets": [
+				"**Where it is.** Out in the open water off the pipe where the ditch empties into the pond. It floats on the water and rises and falls with the pond.",
+				"**Five spray patterns.** A tall geyser, a crown, three tiers, low arches, and a dancing routine that chases round the ring, swells, takes turns and ends in a tall finale.",
+				"**Lights.** A lamp under each jet lights the water. Pick white, warm, red, amber, green, aqua, blue, purple or rainbow, and steady, pulse, chase, colour wheel, twinkle or follow the water. There are three brightness steps.",
+				"**On, off or Auto.** On Auto, the lights come on after sunset and go off before sunrise.",
+				"**Needs water.** The pump only runs once the pond has water over it. Open the weir or pick a pond level in the sky menu.",
+				"**In the sky menu.** Press G and use the new Fountain section to switch the pump and choose the patterns, colours and lights."
+			],
+			"summary": "A floating fountain now plays in the pond where the ditch comes in, with five spray patterns and coloured lights you can change.",
+			"title": "November 28: A fountain in the pond"
+		},
+		{
+			"bullets": [
 				"**A long workbench wall.** Navy cabinets with a door hanging open, a pegboard of gears and spools, a big corkboard of notes joined by red-pinned string, a wall clock and a mountain calendar, and on the counter a pickle, flasks on tripods, a parts cabinet and a radio.",
 				"**Odds and ends.** Two gas cylinders, a work table with a vise, a utility sink, metal shelves with a \"TIME TRAVEL STUFF\" box, an eyeball, a spiked mace and a crown, a washer and dryer, a shovel and a broom.",
 				"**Cartoon look.** Every prop has a thick black outline. There are heavy beams, fluorescent lights, puddles and a stray sock on the floor.",
@@ -424,14 +436,14 @@ const DATA := {
 		}
 	],
 	"stats": {
-		"code_lines": 24078,
-		"commits": 323,
-		"decisions": 201,
+		"code_lines": 24827,
+		"commits": 50,
+		"decisions": 202,
 		"models": 14,
 		"scenes": 26,
-		"scripts": 93,
-		"size_kb": 123841,
-		"test_lines": 7311,
+		"scripts": 95,
+		"size_kb": 123882,
+		"test_lines": 7553,
 		"textures": 49,
 		"vehicles": 3
 	}

@@ -7,6 +7,7 @@ extends CanvasLayer
 
 const TimeOfDay := preload("res://scripts/time_of_day.gd")
 const Weather := preload("res://scripts/weather.gd")
+const FountainMath := preload("res://scripts/fountain_math.gd")
 
 const FONT_SIZE := 22
 const KEY_COLOR := Color(1.0, 0.86, 0.55)
@@ -58,12 +59,21 @@ const FIRE_WINDS := [["Light", 0.5], ["Usual", 1.0], ["Gale", 1.8]]
 @export var terrain_path: NodePath = ^"../DistantTerrain"
 @export var water_path: NodePath = ^"../Water"
 @export var fire_path: NodePath = ^"../Fire"
+@export var fountain_path: NodePath = ^"../Fountain"
 
 var _tod: Node
 var _weather: Node
 var _terrain: Node
 var _water: Node
 var _fire: Node
+var _fountain: Node
+var _fountain_status: Label
+var _fountain_pump_button: Button
+var _fountain_pattern_buttons := {}
+var _fountain_mode_buttons := {}
+var _fountain_brightness_buttons := []
+var _fountain_color_buttons := {}
+var _fountain_light_pattern_buttons := {}
 var _fire_status: Label
 var _fire_wind_buttons := []
 var _weir_button: Button
@@ -91,6 +101,7 @@ func _ready() -> void:
 	_terrain = get_node_or_null(terrain_path)
 	_water = get_node_or_null(water_path)
 	_fire = get_node_or_null(fire_path)
+	_fountain = get_node_or_null(fountain_path)
 	_build()
 	_panel.visible = false
 
@@ -272,6 +283,20 @@ func refresh() -> void:
 		_water_status.text = "Pond %d%% full" % roundi(_water.pond_fill_fraction() * 100.0)
 		for i in _speed_buttons.size():
 			(_speed_buttons[i] as Button).set_pressed_no_signal(is_equal_approx(_water.time_scale, WATER_SPEEDS[i][1]))
+	if _fountain:
+		_fountain_status.text = _fountain.status_text()
+		_fountain_pump_button.set_pressed_no_signal(_fountain.pump_on)
+		_fountain_pump_button.text = "Pump\n" + ("on" if _fountain.pump_on else "off")
+		for key in _fountain_pattern_buttons:
+			(_fountain_pattern_buttons[key] as Button).set_pressed_no_signal(key == _fountain.pattern)
+		for key in _fountain_mode_buttons:
+			(_fountain_mode_buttons[key] as Button).set_pressed_no_signal(key == _fountain.light_mode)
+		for i in _fountain_brightness_buttons.size():
+			(_fountain_brightness_buttons[i] as Button).set_pressed_no_signal(i == _fountain.brightness)
+		for key in _fountain_color_buttons:
+			(_fountain_color_buttons[key] as Button).set_pressed_no_signal(key == _fountain.light_color)
+		for key in _fountain_light_pattern_buttons:
+			(_fountain_light_pattern_buttons[key] as Button).set_pressed_no_signal(key == _fountain.light_pattern)
 
 func _build() -> void:
 	_panel = PanelContainer.new()
@@ -369,6 +394,8 @@ func _build() -> void:
 		_build_water(box)
 	if _fire:
 		_build_fire(box)
+	if _fountain:
+		_build_fountain(box)
 
 	var close := _button("Close  (G or Esc)")
 	_close_button = close
@@ -463,6 +490,113 @@ func _build_fire(box: VBoxContainer) -> void:
 		wind.add_child(b)
 		_fire_wind_buttons.append(b)
 
+## The Fountain section (D-202): pump and spray pattern, the lights (off, on or
+## auto, and how bright), the light colour and the light pattern.
+func _build_fountain(box: VBoxContainer) -> void:
+	var title := HBoxContainer.new()
+	box.add_child(title)
+	var heading := _heading("Fountain")
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_child(heading)
+	_fountain_status = Label.new()
+	_fountain_status.add_theme_font_size_override("font_size", FONT_SIZE - 2)
+	_fountain_status.add_theme_color_override("font_color", Color(0.7, 0.85, 1.0))
+	title.add_child(_fountain_status)
+
+	var spray := HBoxContainer.new()
+	spray.add_theme_constant_override("separation", 8)
+	box.add_child(spray)
+	_fountain_pump_button = _button("")
+	_fountain_pump_button.custom_minimum_size = Vector2(0, 62)
+	_fountain_pump_button.pressed.connect(toggle_fountain)
+	spray.add_child(_fountain_pump_button)
+	for p in FountainMath.PATTERNS:
+		var b := _button(p[1])
+		b.custom_minimum_size = Vector2(0, 62)
+		b.pressed.connect(choose_fountain_pattern.bind(p[0]))
+		spray.add_child(b)
+		_fountain_pattern_buttons[p[0]] = b
+
+	var lights := HBoxContainer.new()
+	lights.add_theme_constant_override("separation", 8)
+	box.add_child(lights)
+	lights.add_child(_small_label("Lights"))
+	for m in FountainMath.LIGHT_MODES:
+		var b := _button(m[1])
+		b.pressed.connect(choose_fountain_light_mode.bind(m[0]))
+		lights.add_child(b)
+		_fountain_mode_buttons[m[0]] = b
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(24, 0)
+	lights.add_child(gap)
+	for i in FountainMath.BRIGHTNESS.size():
+		var b := _button(FountainMath.BRIGHTNESS[i][0])
+		b.pressed.connect(choose_fountain_brightness.bind(i))
+		lights.add_child(b)
+		_fountain_brightness_buttons.append(b)
+
+	var colors := HBoxContainer.new()
+	colors.add_theme_constant_override("separation", 6)
+	box.add_child(colors)
+	for c in FountainMath.COLORS:
+		var b := _button(c[1])
+		b.custom_minimum_size = Vector2(0, 50)
+		if c[0] == "rainbow":
+			_paint_rainbow(b, 6)
+		else:
+			_paint_gradient(b, c[2].darkened(0.25), c[2].lightened(0.1), 6)
+		b.pressed.connect(choose_fountain_color.bind(c[0]))
+		colors.add_child(b)
+		_fountain_color_buttons[c[0]] = b
+
+	var light_patterns := HBoxContainer.new()
+	light_patterns.add_theme_constant_override("separation", 8)
+	box.add_child(light_patterns)
+	light_patterns.add_child(_small_label("Pattern"))
+	for p in FountainMath.LIGHT_PATTERNS:
+		var b := _button(p[1])
+		b.pressed.connect(choose_fountain_light_pattern.bind(p[0]))
+		light_patterns.add_child(b)
+		_fountain_light_pattern_buttons[p[0]] = b
+
+## Switch the fountain's pump on or off.
+func toggle_fountain() -> void:
+	if _fountain:
+		_fountain.set_pump_on(not _fountain.pump_on)
+	refresh()
+
+## Pick a spray pattern by key (FountainMath.PATTERNS). Picking one turns the
+## pump on, since you want to see it.
+func choose_fountain_pattern(key: String) -> void:
+	if _fountain:
+		_fountain.set_pattern(key)
+		_fountain.set_pump_on(true)
+	refresh()
+
+## Pick off, on or auto for the lamps (FountainMath.LIGHT_MODES).
+func choose_fountain_light_mode(key: String) -> void:
+	if _fountain:
+		_fountain.set_light_mode(key)
+	refresh()
+
+## Pick the lamp colour by key (FountainMath.COLORS).
+func choose_fountain_color(key: String) -> void:
+	if _fountain:
+		_fountain.set_light_color(key)
+	refresh()
+
+## Pick how the lamps move by key (FountainMath.LIGHT_PATTERNS).
+func choose_fountain_light_pattern(key: String) -> void:
+	if _fountain:
+		_fountain.set_light_pattern(key)
+	refresh()
+
+## Pick the lamp brightness: index into FountainMath.BRIGHTNESS.
+func choose_fountain_brightness(index: int) -> void:
+	if _fountain:
+		_fountain.set_brightness(index)
+	refresh()
+
 ## Let the burnt grass grow back and start the burn over.
 func regrow_fire() -> void:
 	if _fire:
@@ -502,13 +636,26 @@ func _paint_gradient(b: Button, top: Color, bottom: Color, radius: int) -> void:
 	var gradient := Gradient.new()
 	gradient.set_color(0, top)
 	gradient.set_color(1, bottom)
+	_paint_texture(b, gradient, Vector2(0, 1), radius)
+
+## The fountain's rainbow swatch: red through violet from left to right.
+func _paint_rainbow(b: Button, radius: int) -> void:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+	gradient.colors = PackedColorArray([
+		Color(0.9, 0.15, 0.15), Color(0.95, 0.65, 0.1), Color(0.9, 0.9, 0.2),
+		Color(0.2, 0.8, 0.3), Color(0.2, 0.45, 0.95), Color(0.6, 0.25, 0.85)])
+	_paint_texture(b, gradient, Vector2(1, 0), radius)
+
+## Paint a button with `gradient` run along `fill_to` (the same styles as above).
+func _paint_texture(b: Button, gradient: Gradient, fill_to: Vector2, radius: int) -> void:
 	var tex := GradientTexture2D.new()
 	tex.gradient = gradient
 	tex.fill_from = Vector2(0, 0)
-	tex.fill_to = Vector2(0, 1)
-	tex.width = 4
-	tex.height = 64
-	var mid := top.lerp(bottom, 0.5)
+	tex.fill_to = fill_to
+	tex.width = 64 if fill_to.x > 0.0 else 4
+	tex.height = 4 if fill_to.x > 0.0 else 64
+	var mid := gradient.sample(0.5)
 	for state in ["normal", "hover"]:
 		var s := StyleBoxTexture.new()
 		s.texture = tex
@@ -525,6 +672,14 @@ func _paint_gradient(b: Button, top: Color, bottom: Color, radius: int) -> void:
 	var text := Color(1, 1, 1) if mid.get_luminance() < 0.45 else Color(0.1, 0.1, 0.12)
 	for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(color_name, text)
+
+## A small grey label that starts a row, like "Water speed".
+func _small_label(text: String) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", FONT_SIZE - 2)
+	l.add_theme_color_override("font_color", Color(0.7, 0.72, 0.78))
+	return l
 
 func _heading(text: String) -> Label:
 	var l := Label.new()
