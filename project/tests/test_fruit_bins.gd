@@ -43,11 +43,22 @@ func _run() -> void:
 		_check(bag_c.x < FruitBins.post_position().x - FruitBins.BIN_SIDE * 0.5, "the bag is on the far side from the post")
 		_check(bag_c.y + FruitBins.BAG_SIZE.y * 0.5 < FruitBins.POST_HEIGHT, "the bag hangs below the post's top")
 		_check(bin.get_child_count() > 10, "the bin has its parts")
-		var ground := FruitBins.ground_height(Vector2(bin.position.x, bin.position.z))
+		var ground := FruitBins.ground_under(Vector2(bin.position.x, bin.position.z), bin.rotation.y)
 		_check(is_equal_approx(bin.position.y, ground), "the bin sits on the ground")
-	# They don't overlap: the diagonal of a bin is under the spacing's reach.
-	var gap := Vector2(a.position.x, a.position.z).distance_to(Vector2(b.position.x, b.position.z))
-	_check(gap > FruitBins.BIN_SIDE, "the bins don't overlap (%.2f m apart)" % gap)
+		for corner in FruitBins.footprint(Vector2(bin.position.x, bin.position.z), bin.rotation.y):
+			_check(bin.position.y <= FruitBins.ground_height(corner) + 0.001, "no corner of the bin floats above the ground")
+	# They don't overlap: no corner of either bin (or its post) comes within
+	# 0.25 m of the other bin's square, in that bin's own frame.
+	for pair in [[a, b], [b, a]]:
+		var me: Node3D = pair[0]
+		var other: Node3D = pair[1]
+		var points: Array[Vector3] = [me.to_global(FruitBins.post_position())]
+		for c in FruitBins.footprint(Vector2(me.position.x, me.position.z), me.rotation.y):
+			points.append(Vector3(c.x, me.position.y, c.y))
+		for p in points:
+			var l := other.to_local(p)
+			var reach := maxf(absf(l.x), absf(l.z))
+			_check(reach > FruitBins.BIN_SIDE * 0.5 + 0.25, "%s's corners and post keep clear of %s (%.2f m from its centre)" % [me.name, other.name, reach])
 	_check(FruitBins.BALE_POUNDS == 90.0, "the bale is 90 lb")
 	print("fruit bins: %s" % ("PASS" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)

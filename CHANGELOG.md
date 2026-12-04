@@ -11,7 +11,7 @@ regenerated `project/scripts/release_data.gd`; `tests/test_release_notes.gd`
 fails if the two disagree.
 
 ## December 4: Fruit picking bins
-> Two off-white fruit picking bins now stand by the north lane, each with a 5 ft post and a black hay bag.
+> Two off-white fruit picking bins, the big square kind used for apples, each with a 5 ft post and a black hay bag.
 - **Two picking bins.** Big square plastic bins, the kind used for apples, sit side by side facing north-west, the second just north of the first.
 - **Hay bags.** Each has a 5 ft post beside it with a black bag holding a full 90 lb bale, hung over the bin and tied to its far inside wall.
 

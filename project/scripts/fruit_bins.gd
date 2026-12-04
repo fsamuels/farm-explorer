@@ -10,8 +10,10 @@ extends Node3D
 ## Each bin is built in its own frame (local -Z is its front, the post is on its
 ## local +X side) and the frame is turned so the front faces `bearing`.
 
-## (x, z) of the first bin, and the one just north of it, in scene metres.
-const SPOTS: Array[Vector2] = [Vector2(-2.5, -41.5), Vector2(-2.5, -43.3)]
+## (x, z) of the first bin, and the one just north of it, in scene metres. Turned
+## 313 degrees the bins are nearly diamonds pointing north and south, so 2.1 m
+## between centres leaves about 0.35 m between the nearest corners.
+const SPOTS: Array[Vector2] = [Vector2(-2.5, -41.5), Vector2(-2.5, -43.6)]
 ## Compass bearing (degrees, 0 = north, clockwise) the bins face.
 const BEARING := 313.0
 
@@ -48,12 +50,14 @@ func _build_bin(i: int) -> Node3D:
 	var at := SPOTS[i]
 	var root := StaticBody3D.new()
 	root.name = "Bin%d" % (i + 1)
-	root.position = Vector3(at.x, ground_height(at), at.y)
 	root.rotation.y = yaw_for_bearing(BEARING)
+	root.position = Vector3(at.x, ground_under(at, root.rotation.y), at.y)
 	_skids(root)
 	_walls(root)
 	_post_and_bag(root)
-	# One solid block for the bin and one thin one for the post.
+	# One solid block for the bin and one thin one for the post. Deliberately
+	# not hollow: nothing in the game climbs into a bin, and a solid block keeps
+	# the player from snagging on the thin walls and rim.
 	_collider(root, Vector3(BIN_SIDE, BIN_HEIGHT, BIN_SIDE), Vector3(0, BIN_HEIGHT * 0.5, 0))
 	_collider(root, Vector3(POST_SIDE, POST_HEIGHT, POST_SIDE), post_position() + Vector3(0, POST_HEIGHT * 0.5, 0))
 	return root
@@ -61,6 +65,24 @@ func _build_bin(i: int) -> Node3D:
 ## Ground height at a scene (x, z): the terrain's own, so the bins sit on it.
 static func ground_height(at: Vector2) -> float:
 	return preload("res://scripts/terrain_math.gd").height_at(at.x, at.y)
+
+## Height to stand a bin at (x, z) turned `yaw`: the lowest of its four
+## corners, so on a slope the skids sink a little at the high side rather than
+## float at the low one.
+static func ground_under(at: Vector2, yaw: float) -> float:
+	var lowest := ground_height(at)
+	for corner in footprint(at, yaw):
+		lowest = minf(lowest, ground_height(corner))
+	return lowest
+
+## The four corners of a bin at (x, z) turned `yaw`, in scene (x, z).
+static func footprint(at: Vector2, yaw: float) -> Array[Vector2]:
+	var h := BIN_SIDE * 0.5
+	var out: Array[Vector2] = []
+	for c in [Vector2(-h, -h), Vector2(h, -h), Vector2(h, h), Vector2(-h, h)]:
+		# A Y rotation by yaw maps local (x, z) to (x cos + z sin, -x sin + z cos).
+		out.append(at + Vector2(c.x * cos(yaw) + c.y * sin(yaw), -c.x * sin(yaw) + c.y * cos(yaw)))
+	return out
 
 ## Y rotation that turns a node's -Z (its front) to compass bearing `deg`.
 static func yaw_for_bearing(deg: float) -> float:
