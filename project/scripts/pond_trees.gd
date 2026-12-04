@@ -78,6 +78,15 @@ const STALK_POOL_HEIGHT := 10.0
 ## Kept clear of stalks, each x, z, radius: the two kayaks at the waist, the
 ## ditch's inlet pipe, and where the Front Pond transport point puts you down.
 const KEEP_CLEAR := [Vector3(1.5, 19.7, 4.0), Vector3(59.4, 38.0, 3.0), Vector3(109.4, -18.6, 3.0)]
+## Stretches of bank cleared of trees (D-207), each the two ends of a stretch
+## (x, z) and how far either side of it, and past its ends, it is clear: the
+## east arm's south bank on the line from the House to the Front Barn, so you
+## can see the barn from the House. The olives that stood there and the one at
+## (101.5, 16.5) in front of the barn's middle are gone too.
+const CLEARINGS := [[Vector2(110.3, 14.3), Vector2(125.0, 5.9), 7.0]]
+## No stalk east of this (D-207): the east end's trunks stand a few feet back
+## from the driveway along the farm's east side (its dirt edge at about x 138.5).
+const EAST_EDGE_X := 137.5
 ## How close a stalk may grow to another tree's trunk, a fence or a building.
 const TRUNK_CLEAR := 1.6
 const FENCE_CLEAR := 0.6
@@ -93,9 +102,9 @@ const OLIVES := [
 	Vector3(73, 47, 3),
 	# The east arm's south bank.
 	Vector3(86, 34, 3), Vector3(89, 27, 4), Vector3(91, 22, 4), Vector3(94, 19, 5),
-	Vector3(96, 24, 3), Vector3(101.5, 16.5, 5), Vector3(106, 14.5, 3), Vector3(109, 13, 3),
+	Vector3(96, 24, 3),
 	# The far east end.
-	Vector3(130, 0, 4), Vector3(126, 4, 3), Vector3(134, 3, 3),
+	Vector3(130, 0, 4), Vector3(134, 3, 3),
 ]
 
 ## The odd ones out, each kind, x, z, height in metres.
@@ -285,8 +294,15 @@ static func in_clump(p: Vector2) -> bool:
 			return TerrainMath.height_at(p.x, p.y) >= -MAX_FLOOD
 	return false
 
+## True inside one of the CLEARINGS.
+static func in_clearing(p: Vector2) -> bool:
+	for c in CLEARINGS:
+		if Geometry2D.get_closest_point_to_segment(p, c[0], c[1]).distance_to(p) < c[2]:
+			return true
+	return false
+
 static func _clear(p: Vector2, trunks: Array[Vector2], fences: Array, boxes: Array) -> bool:
-	if TerrainMath.ditch_distance(p.x, p.y) < 2.0:
+	if p.x > EAST_EDGE_X or TerrainMath.ditch_distance(p.x, p.y) < 2.0 or in_clearing(p):
 		return false
 	for k in KEEP_CLEAR:
 		if p.distance_to(Vector2(k.x, k.y)) < k.z:
