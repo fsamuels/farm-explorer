@@ -6,6 +6,14 @@ const DATA := {
 	"entries": [
 		{
 			"bullets": [
+				"**Where they are.** One at the north end, a wide one in the middle that spans two fence sections, and one at the south end.",
+				"**Open and close.** Walk up to one and press E. It swings away from you."
+			],
+			"summary": "Three new swinging gates in the fence along the west side of the back paddocks.",
+			"title": "December 3: Gates in the paddock fence"
+		},
+		{
+			"bullets": [
 				"**Where it is.** Out in the open water off the pipe where the ditch empties into the pond. It floats on the water and rises and falls with the pond.",
 				"**Five spray patterns.** A tall geyser, a crown, three tiers, low arches, and a dancing routine that chases round the ring, swells, takes turns and ends in a tall finale.",
 				"**Lights.** A lamp under each jet lights the water. Pick white, warm, red, amber, green, aqua, blue, purple or rainbow, and steady, pulse, chase, colour wheel, twinkle or follow the water. There are three brightness steps.",
@@ -437,13 +445,13 @@ const DATA := {
 	],
 	"stats": {
 		"code_lines": 24834,
-		"commits": 326,
-		"decisions": 202,
+		"commits": 325,
+		"decisions": 203,
 		"models": 14,
 		"scenes": 26,
 		"scripts": 95,
-		"size_kb": 123883,
-		"test_lines": 7558,
+		"size_kb": 123886,
+		"test_lines": 7602,
 		"textures": 49,
 		"vehicles": 3
 	}

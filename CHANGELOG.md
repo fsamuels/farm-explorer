@@ -10,6 +10,11 @@ players. Every release block is a `## Date: Title` heading, then a one-line
 regenerated `project/scripts/release_data.gd`; `tests/test_release_notes.gd`
 fails if the two disagree.
 
+## December 3: Gates in the paddock fence
+> Three new swinging gates in the fence along the west side of the back paddocks.
+- **Where they are.** One at the north end, a wide one in the middle that spans two fence sections, and one at the south end.
+- **Open and close.** Walk up to one and press E. It swings away from you.
+
 ## November 28: A fountain in the pond
 > A floating fountain now plays in the pond where the ditch comes in, with five spray patterns and coloured lights you can change.
 - **Where it is.** Out in the open water off the pipe where the ditch empties into the pond. It floats on the water and rises and falls with the pond.
