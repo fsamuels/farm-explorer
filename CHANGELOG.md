@@ -10,6 +10,11 @@ players. Every release block is a `## Date: Title` heading, then a one-line
 regenerated `project/scripts/release_data.gd`; `tests/test_release_notes.gd`
 fails if the two disagree.
 
+## December 4: Fruit picking bins
+> Two off-white fruit picking bins now stand by the north lane, each with a 5 ft post and a black hay bag.
+- **Two picking bins.** Big square plastic bins, the kind used for apples, sit side by side facing north-west, the second just north of the first.
+- **Hay bags.** Each has a 5 ft post beside it with a black bag holding a full 90 lb bale, hung over the bin and tied to its far inside wall.
+
 ## December 3: Four seasons
 > Press U to move through spring, summer, autumn and winter: the ground, leaves, fog and snow change, and leaves drift down.
 - **Four seasons (U).** Press U to glide to the next season, or pick one in the sky menu (G). There is a Year button there too that lets the seasons turn by themselves, about a minute each.

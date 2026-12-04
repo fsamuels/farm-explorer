@@ -6,6 +6,14 @@ const DATA := {
 	"entries": [
 		{
 			"bullets": [
+				"**Two picking bins.** Big square plastic bins, the kind used for apples, sit side by side facing north-west, the second just north of the first.",
+				"**Hay bags.** Each has a 5 ft post beside it with a black bag holding a full 90 lb bale, hung over the bin and tied to its far inside wall."
+			],
+			"summary": "Two off-white fruit picking bins now stand by the north lane, each with a 5 ft post and a black hay bag.",
+			"title": "December 4: Fruit picking bins"
+		},
+		{
+			"bullets": [
 				"**Four seasons (U).** Press U to glide to the next season, or pick one in the sky menu (G). There is a Year button there too that lets the seasons turn by themselves, about a minute each.",
 				"**Ground and hills.** The grass greens up in spring, turns golden brown in autumn and goes cool and dull in winter. The distant hills follow, with snow on the mountains in winter.",
 				"**Leaves.** New pale green leaves in spring, gold, yellow and red in autumn, then bare branches in winter. Birches go gold, willows yellow and cherries red. Leaves drop out a few at a time as the year turns.",
@@ -467,14 +475,14 @@ const DATA := {
 		}
 	],
 	"stats": {
-		"code_lines": 26610,
-		"commits": 331,
-		"decisions": 211,
+		"code_lines": 26786,
+		"commits": 332,
+		"decisions": 212,
 		"models": 14,
 		"scenes": 26,
-		"scripts": 100,
-		"size_kb": 123980,
-		"test_lines": 7945,
+		"scripts": 101,
+		"size_kb": 123994,
+		"test_lines": 8039,
 		"textures": 49,
 		"vehicles": 3
 	}
