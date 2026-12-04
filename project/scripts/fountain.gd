@@ -1,6 +1,6 @@
 extends Node3D
-## A floating fountain in the pond (D-202), out in the open water off the pipe
-## where the ditch comes in. A dark float carries a centre jet, a ring of
+## A floating fountain in the pond (D-202), out in the open water of the middle
+## lobe, about 16 m from where the ditch comes in (D-210). A dark float carries a centre jet, a ring of
 ## FountainMath.RING_JETS jets and a lamp under each ring jet. The sky menu's
 ## Fountain section (sky_menu.gd) switches it on and off and picks its spray
 ## pattern, light colour, light pattern, brightness and whether the lights are

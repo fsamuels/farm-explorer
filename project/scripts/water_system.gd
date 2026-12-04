@@ -562,7 +562,7 @@ func _build_pipe_mouths() -> void:
 		if mouth[2]:
 			var step := 0
 			while TerrainMath.height_at(at.x, at.y) > -0.8 and step < 200:
-				at -= dir * 0.2
+				at += dir * 0.2
 				step += 1
 			_inlet_mouth = at
 			_inlet_dir = dir

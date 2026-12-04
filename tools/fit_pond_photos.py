@@ -34,7 +34,9 @@ RES = 0.1
 # The photos stop showing the water west of here (it goes under trees); the old
 # trace is kept to the west of X_JOIN.
 X_JOIN = 36.0
-# Where the new spine meets the old trace to its west: x, z, half-width. The\n# photos stop short of here, so this is a guess that eases the narrow channel at\n# X_JOIN into the old, wide west lobe.
+# Where the new spine meets the old trace to its west: x, z, half-width. The
+# photos stop short of here, so this is a guess that eases the narrow channel at
+# X_JOIN into the old, wide west lobe.
 BRIDGE = (29.0, 42.0, 3.5)
 
 # Control points, photo pixel (x, y) -> world (x, z): the white shed's roof
@@ -88,7 +90,8 @@ def capsule_sdf(spine, shape):
     best = np.full(gx.shape, np.inf)
     for a, b in zip(spine, spine[1:]):
         dx, dz = b[0] - a[0], b[1] - a[1]
-        t = np.clip(((gx - a[0]) * dx + (gz - a[1]) * dz) / (dx * dx + dz * dz), 0, 1)
+        len2 = dx * dx + dz * dz
+        t = np.clip(((gx - a[0]) * dx + (gz - a[1]) * dz) / len2, 0, 1) if len2 > 0 else 0.0
         best = np.minimum(best, np.hypot(gx - (a[0] + t * dx), gz - (a[1] + t * dz)) - (a[2] + (b[2] - a[2]) * t))
     return best
 
@@ -128,7 +131,9 @@ def fit_spine(mask, step_m=3.0, inflate=0.6, slack=0.05):
     dt = ndi.distance_transform_edt(mask) * RES
     path = skeleton_path(mask)
     every = max(int(step_m / RES), 1)
-    pts = [path[i] for i in range(0, len(path), every)] + [path[-1]]
+    pts = [path[i] for i in range(0, len(path), every)]
+    if pts[-1] != path[-1]:
+        pts.append(path[-1])
     spine = [[BOX[0] + (c + 0.5) * RES, BOX[1] + (r + 0.5) * RES, float(dt[r, c]) + inflate] for r, c in pts]
     truth = np.where(mask, -dt, ndi.distance_transform_edt(~mask) * RES)  # signed distance to the mask
     edge = np.abs(truth) < 0.6

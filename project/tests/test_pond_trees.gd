@@ -152,6 +152,15 @@ func _run() -> void:
 		_check(p.x <= PondTrees.EAST_EDGE_X, "%s stands back from the east driveway" % p)
 		_check(_seg_dist(p, house, barn) > 3.0, "%s is clear of the line from the House to the barn" % p)
 
+	# Where the pond is narrow (D-210) the stalks keep to the banks, not the middle of the water.
+	var narrow := 0
+	for p in Array(stalks):
+		var hw := PondTrees.local_halfwidth(p)
+		if hw < 4.0 and not PondTrees.in_clump(p):
+			narrow += 1
+			_check(TerrainMath.pond_sdf(p.x, p.y) >= -PondTrees.WALL_NARROW_SHARE * hw - 0.01, "stalk %s is out of the middle of the narrow channel" % p)
+	_check(narrow > 20, "the narrow channel's banks still have stalks: %s" % narrow)
+
 	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
 	for i in 10:
