@@ -924,10 +924,13 @@ closed = false
 [node name="Paddocks_Gate_North" parent="BackFences" instance=ExtResource("45_gate_scene")]
 transform = Transform3D(-0.234192, 0, -0.972190, 0, 1, 0, 0.972190, 0, -0.234192, -18.000, 0, -51.500)
 width = 3.049
+open_angle_plus_z_deg = 80.0
 
 [node name="Paddocks_Gate_Middle" parent="BackFences" instance=ExtResource("45_gate_scene")]
 transform = Transform3D(-0.254012, 0, -0.967201, 0, 1, 0, 0.967201, 0, -0.254012, -23.000, 0, -30.750)
 width = 5.118
+open_angle_deg = 86.0
+open_angle_plus_z_deg = 81.0
 
 [node name="Paddocks_Gate_South" parent="BackFences" instance=ExtResource("45_gate_scene")]
 transform = Transform3D(-0.205215, 0, -0.978717, 0, 1, 0, 0.978717, 0, -0.205215, -30.650, 0, -1.900)
