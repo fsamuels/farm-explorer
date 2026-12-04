@@ -171,6 +171,9 @@ var current := ""
 var overcast := 0.0
 ## Fog added on top of the preset's (set by weather.gd for the fog weathers).
 var fog_extra := 0.0
+## Fog the season adds on top of the weather's (winter mist, autumn mornings),
+## set by the Season node.
+var season_fog := 0.0
 ## Lightning flash brightness, 0..1 (set by weather.gd during thunderstorms).
 var flash := 0.0
 ## Northern lights, 0..1 (set by weather.gd); shown only when the sky is dark.
@@ -514,6 +517,19 @@ func set_overcast(amount: float) -> void:
 	if not _shown.is_empty():
 		_apply(_shown)
 
+## The extra fog on screen: the weather's plus the season's.
+func fog_total() -> float:
+	return fog_extra + season_fog
+
+## Set the season's share of the extra fog and redraw.
+func set_season_fog(amount: float) -> void:
+	var a := maxf(amount, 0.0)
+	if is_equal_approx(a, season_fog):
+		return
+	season_fog = a
+	if not _shown.is_empty():
+		_apply(_shown)
+
 ## Change the extra fog density (0 = the preset's own) and redraw.
 func set_fog_extra(amount: float) -> void:
 	fog_extra = maxf(amount, 0.0)
@@ -541,11 +557,11 @@ func set_flash(amount: float) -> void:
 ## What's on screen now: the (possibly mid-blend) preset under the current
 ## weather.
 func shown() -> Dictionary:
-	return overcast_preset(_shown, overcast, fog_extra, flash, aurora_level, smoke_level)
+	return overcast_preset(_shown, overcast, fog_total(), flash, aurora_level, smoke_level)
 
 func _apply(preset: Dictionary) -> void:
 	_shown = preset
-	var p := overcast_preset(preset, overcast, fog_extra, flash, aurora_level, smoke_level)
+	var p := overcast_preset(preset, overcast, fog_total(), flash, aurora_level, smoke_level)
 	p = moon_adjust(p, preset.get("stars", 0.0), sky_hour, moon_enabled)
 	var sun := get_node_or_null(sun_path) as DirectionalLight3D
 	if sun:
@@ -607,7 +623,7 @@ func _apply_sky(p: Dictionary) -> void:
 	var lst := SkyMath.sidereal_degrees(_sky_days, sky_hour)
 	_sky_material.set_shader_parameter("sky_to_celestial", SkyMath.celestial_to_world(SkyMath.LATITUDE, lst).transposed())
 	# The sun by day, the moon at night: the scene's one directional light.
-	var body := body_look(p, _shown.get("stars", 0.0), overcast, fog_extra, smoke_level)
+	var body := body_look(p, _shown.get("stars", 0.0), overcast, fog_total(), smoke_level)
 	_sky_material.set_shader_parameter("body_dir", body.dir)
 	_sky_material.set_shader_parameter("body_color", body.color)
 	# With the moon off its disc goes too (the sun's is untouched: moon is 0 by day).

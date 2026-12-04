@@ -10,6 +10,15 @@ players. Every release block is a `## Date: Title` heading, then a one-line
 regenerated `project/scripts/release_data.gd`; `tests/test_release_notes.gd`
 fails if the two disagree.
 
+## December 3: Four seasons
+> Press U to move through spring, summer, autumn and winter: the ground, leaves, fog and snow change, and leaves drift down.
+- **Four seasons (U).** Press U to glide to the next season, or pick one in the sky menu (G). There is a Year button there too that lets the seasons turn by themselves, about a minute each.
+- **Ground and hills.** The grass greens up in spring, turns golden brown in autumn and goes cool and dull in winter. The distant hills follow, with snow on the mountains in winter.
+- **Leaves.** New pale green leaves in spring, gold, yellow and red in autumn, then bare branches in winter. Birches go gold, willows yellow and cherries red. Leaves drop out a few at a time as the year turns.
+- **Falling leaves.** Orange and gold leaves tumble down around you in autumn, and pale blossom petals in spring.
+- **Winter fog and snow.** Winter brings a mist over the farm and patchy snow that stays on the ground and roofs. Autumn mornings have a light haze.
+- **Summer is how it was.** The game starts in summer, looking just as before.
+
 ## December 3: A truer pond, willows, a cherry tree, paddock gates and a weather station tour
 > The pond follows its real shoreline, willows ring it, a cherry tree grows by the barn, gates open the paddocks and V starts a weather tour.
 - **A truer pond.** The pond's outline now follows the shoreline in the drone photos: a round bowl at the east end, a thin winding channel, and a big lobe in the middle. It is smaller than it was. The fountain, the willows and the ditch's pipe moved to match.

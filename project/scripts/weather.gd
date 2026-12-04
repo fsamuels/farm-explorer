@@ -119,6 +119,8 @@ const SURFACE_GROUP := "map_imagery"
 const ROOF_NAME := "Roof"
 ## While snow melts, this fraction of what melts turns into wetness.
 const MELT_TO_WET := 1.0
+## How fast (per second) snow builds up to the season's floor.
+const SNOW_FLOOR_RATE := 0.03
 const SURFACE_SHADER := preload("res://shaders/weather_surface.gdshader")
 
 @export var time_of_day_path: NodePath = ^"../TimeOfDay"
@@ -150,6 +152,17 @@ var _flash_t := -1.0
 ## are, 0..1. They change slowly with the weather and outlast it.
 var surface_wet := 0.0
 var surface_snow := 0.0
+## Snow that stays on the ground whatever the weather (0..1); the Season node
+## sets it in winter. When it drops, the snow it was holding goes with it (see
+## `lower_floor()`), so leaving winter doesn't leave minutes of snow behind.
+var snow_floor := 0.0:
+	set(value):
+		var v := clampf(value, 0.0, 1.0)
+		if v < snow_floor:
+			var level := lower_floor(surface_wet, surface_snow, snow_floor, v)
+			if level != Vector2(surface_wet, surface_snow):
+				set_surfaces(level.x, level.y)
+		snow_floor = v
 var _surface_material: ShaderMaterial
 var _surface_meshes: Array[MeshInstance3D] = []
 var _overlay_on := false
@@ -163,13 +176,26 @@ static func next_weather(weather: String) -> String:
 ## The wet and snow levels after `delta` seconds of `weather`: each moves at
 ## the weather's `wet` / `snow` rate, snow that melts leaves the ground wetter,
 ## and both stay within 0..1.
-static func surface_step(wet: float, snow: float, weather: String, delta: float) -> Vector2:
+static func surface_step(wet: float, snow: float, weather: String, delta: float, snow_floor := 0.0) -> Vector2:
 	var look: Dictionary = WEATHER.get(weather, WEATHER.clear)
 	var snow_change: float = look.snow * delta
 	var new_snow := clampf(snow + snow_change, 0.0, 1.0)
+	if new_snow < snow_floor:
+		# Winter (the Season node) keeps this much snow lying: it never melts
+		# below the floor, and builds up to it when the season turns.
+		new_snow = maxf(new_snow, move_toward(snow, snow_floor, SNOW_FLOOR_RATE * delta))
 	var melted := snow - new_snow  # > 0 only while snow is going
 	var new_wet := clampf(wet + look.wet * delta + maxf(melted, 0.0) * MELT_TO_WET, 0.0, 1.0)
 	return Vector2(new_wet, new_snow)
+
+## The wet and snow levels when the season's snow floor drops from `old_floor`
+## to `new_floor`: the snow it held melts at once (down to the new floor, never
+## taking snow that fell on top of it) and the meltwater wets the ground.
+static func lower_floor(wet: float, snow: float, old_floor: float, new_floor: float) -> Vector2:
+	var d := maxf(old_floor - new_floor, 0.0)
+	var new_snow := maxf(snow - d, minf(snow, new_floor))
+	var melted := snow - new_snow
+	return Vector2(clampf(wet + melted * MELT_TO_WET, 0.0, 1.0), new_snow)
 
 ## Whether a mesh named `node_name` under the buildings node gets the overlay.
 static func is_roof(node_name: String) -> bool:
@@ -265,7 +291,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_lightning(delta)
-	var level := surface_step(surface_wet, surface_snow, current, delta)
+	var level := surface_step(surface_wet, surface_snow, current, delta, snow_floor)
 	# Not is_equal_approx: a slow rate moves a level by less than its 1e-5
 	# tolerance in one frame, and the change would be dropped every frame.
 	if level.x != surface_wet or level.y != surface_snow:

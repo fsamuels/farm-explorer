@@ -30,6 +30,7 @@ const CONTROLS := [
 	["H", "Things to do: what to try on the farm, with buttons that take you there (pauses the game)"],
 	["G", "Sky menu: pick the time of day, weather, season and the water (weir, pond level, speed) and the fire (regrow, wind); pauses the game"],
 	["T", "Change the time of day: day, sunset, dusk, night, dawn, sunrise"],
+	["U", "Change the season: spring, summer, autumn, winter (ground colour, leaves, falling leaves, fog and snow change; the G menu can also let the year run)"],
 	["Y", "Start / stop the clock (time shown top right)"],
 	["N", "Show / hide constellation lines (and, at night, their names)"],
 	["R", "Change the weather: rain, storm, fog, snow, rainbow, aurora, clear"],

@@ -46,6 +46,10 @@ const BEACON_CENTER := Vector3(0.0, 3.2, -4.0)
 @export var time_of_day_path: NodePath = ^"../TimeOfDay"
 @export var weather_path: NodePath = ^"../Weather"
 @export var season := "winter"
+## Set by the Season node: how snowy the hills are (0..1) and the tint on their
+## summer colours. -1 leaves it to `season`.
+var snow_override := -1.0
+var summer_tint := Color(1, 1, 1)
 
 var _tod: Node
 var _weather: Node
@@ -107,7 +111,18 @@ func set_season(season_name: String) -> void:
 
 ## 0 = summer colours .. 1 = winter: winter, or snow falling whatever the season.
 func snow_amount() -> float:
-	return 1.0 if season == "winter" or _snowing() else 0.0
+	if _snowing():
+		return 1.0
+	if snow_override >= 0.0:
+		return snow_override
+	return 1.0 if season == "winter" else 0.0
+
+## Colour the hills' summer look (spring green, autumn gold) and how snowy they
+## are, as the Season node moves through the year.
+func set_season_look(tint: Color, snow: float) -> void:
+	summer_tint = tint
+	snow_override = clampf(snow, 0.0, 1.0)
+	_apply_season()
 
 func _snowing() -> bool:
 	if _weather == null:
@@ -118,11 +133,12 @@ func _snowing() -> bool:
 func _apply_season() -> void:
 	if _terrain_material:
 		_terrain_material.set_shader_parameter("snow", snow_amount())
+		_terrain_material.set_shader_parameter("tint", Vector3(summer_tint.r, summer_tint.g, summer_tint.b))
 
 func _on_lighting_changed(p: Dictionary) -> void:
 	var per_metre := HorizonMath.haze_per_metre(
 		_tod.overcast if _tod else 0.0,
-		_tod.fog_extra if _tod else 0.0,
+		_tod.fog_total() if _tod else 0.0,
 		_tod.smoke_level if _tod else 0.0,
 		_snowing())
 	var sky: Color = p.get("sky_color", Color(0.55, 0.75, 0.95))

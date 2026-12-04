@@ -8,6 +8,7 @@ extends CanvasLayer
 const TimeOfDay := preload("res://scripts/time_of_day.gd")
 const Weather := preload("res://scripts/weather.gd")
 const FountainMath := preload("res://scripts/fountain_math.gd")
+const Season := preload("res://scripts/season.gd")
 
 const FONT_SIZE := 22
 const KEY_COLOR := Color(1.0, 0.86, 0.55)
@@ -57,6 +58,7 @@ const FIRE_WINDS := [["Light", 0.5], ["Usual", 1.0], ["Gale", 1.8]]
 @export var time_of_day_path: NodePath = ^"../TimeOfDay"
 @export var weather_path: NodePath = ^"../Weather"
 @export var terrain_path: NodePath = ^"../DistantTerrain"
+@export var season_path: NodePath = ^"../Season"
 @export var water_path: NodePath = ^"../Water"
 @export var fire_path: NodePath = ^"../Fire"
 @export var fountain_path: NodePath = ^"../Fountain"
@@ -79,7 +81,9 @@ var _fire_wind_buttons := []
 var _weir_button: Button
 var _water_status: Label
 var _speed_buttons := []
-var _season_button: Button
+var _season: Node
+var _season_buttons := {}
+var _year_button: Button
 var _time_buttons := {}
 var _weather_buttons := {}
 var _clock_button: Button
@@ -99,6 +103,7 @@ func _ready() -> void:
 	_tod = get_node_or_null(time_of_day_path)
 	_weather = get_node_or_null(weather_path)
 	_terrain = get_node_or_null(terrain_path)
+	_season = get_node_or_null(season_path)
 	_water = get_node_or_null(water_path)
 	_fire = get_node_or_null(fire_path)
 	_fountain = get_node_or_null(fountain_path)
@@ -207,16 +212,20 @@ func cycle_meteors() -> void:
 		_tod.set_meteor_level((_tod.meteor_level + 1) % TimeOfDay.METEOR_LEVELS.size())
 	refresh()
 
-## Summer or winter on the distant hills and mountains (D-133).
+## Go to a season (D-211): the ground, hills, leaves, fog and snow follow.
+## Without a Season node it is the distant hills' summer or winter (D-133).
 func choose_season(season_name: String) -> void:
-	if _terrain:
-		_terrain.set_season(season_name)
+	if _season:
+		_season.set_season(season_name, true)
+	elif _terrain:
+		_terrain.set_season("winter" if season_name == "winter" else "summer")
 	refresh()
 
-## Switch the distant hills between summer and winter.
-func toggle_season() -> void:
-	if _terrain:
-		choose_season("summer" if _terrain.season == "winter" else "winter")
+## Let the year turn by itself, or stop it where it is.
+func toggle_year() -> void:
+	if _season:
+		_season.run_year(not _season.running)
+	refresh()
 
 ## Open or shut the weir that feeds the ditch.
 func toggle_weir() -> void:
@@ -268,9 +277,11 @@ func refresh() -> void:
 		var level: String = TimeOfDay.METEOR_LEVELS[_tod.meteor_level][0]
 		_meteor_button.set_pressed_no_signal(_tod.meteor_level > 0)
 		_meteor_button.text = "Shooting stars\n" + level
-	if _terrain:
-		_season_button.set_pressed_no_signal(_terrain.season == "winter")
-		_season_button.text = "Season\n" + ("winter (snowy hills)" if _terrain.season == "winter" else "summer")
+	if _season:
+		for key in _season_buttons:
+			(_season_buttons[key] as Button).set_pressed_no_signal(key == _season.current)
+		_year_button.set_pressed_no_signal(_season.running)
+		_year_button.text = "Year: " + ("turning" if _season.running else "still")
 	if _weather:
 		for key in _weather_buttons:
 			var b := _weather_buttons[key] as Button
@@ -373,10 +384,7 @@ func _build() -> void:
 	_hint.add_theme_color_override("font_color", KEY_COLOR)
 	box.add_child(_hint)
 
-	# The season shares the bottom row so the menu doesn't grow taller: snow on
-	# the Blue Mountains or summer-gold hills (D-133). Falling snow shows winter
-	# whichever is picked.
-	box.add_child(_heading("Night sky & season"))
+	box.add_child(_heading("Night sky"))
 	var night := HBoxContainer.new()
 	night.add_theme_constant_override("separation", 8)
 	box.add_child(night)
@@ -386,12 +394,26 @@ func _build() -> void:
 	_moon_button.pressed.connect(toggle_moon)
 	_meteor_button = _button("")
 	_meteor_button.pressed.connect(cycle_meteors)
-	_season_button = _button("")
-	_season_button.pressed.connect(toggle_season)
-	_season_button.visible = _terrain != null
-	for b in [_names_button, _moon_button, _meteor_button, _season_button]:
+	for b in [_names_button, _moon_button, _meteor_button]:
 		b.custom_minimum_size = Vector2(0, 62)
 		night.add_child(b)
+
+	# The seasons (D-211): one button each, and the year running by itself.
+	if _season:
+		box.add_child(_heading("Season"))
+		var seasons := HBoxContainer.new()
+		seasons.add_theme_constant_override("separation", 8)
+		box.add_child(seasons)
+		for key in Season.SEASONS:
+			var sb := _button(Season.LABELS[key])
+			sb.pressed.connect(choose_season.bind(key))
+			sb.custom_minimum_size = Vector2(0, 50)
+			_season_buttons[key] = sb
+			seasons.add_child(sb)
+		_year_button = _button("")
+		_year_button.pressed.connect(toggle_year)
+		_year_button.custom_minimum_size = Vector2(0, 50)
+		seasons.add_child(_year_button)
 
 	if _water:
 		_build_water(box)

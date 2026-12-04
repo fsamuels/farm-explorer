@@ -22,6 +22,9 @@ uniform vec2 middle_size = vec2(1.0, 1.0);
 uniform float front_on = 0.0;
 uniform float middle_on = 0.0;
 
+// The season's colour on the ground (the Season node): 1 leaves the photos as they are.
+uniform vec3 season_tint = vec3(1.0);
+
 varying vec3 world_pos;
 
 // Image coordinates of this fragment on a plane placed by `inv` (the inverse of
@@ -49,6 +52,6 @@ void fragment() {
 	color = mix(color, front.rgb, front.a);
 	vec4 middle = patch(middle_tex, world_pos, middle_inv, middle_size, middle_on);
 	color = mix(color, middle.rgb, middle.a);
-	ALBEDO = color;
+	ALBEDO = color * season_tint;
 	ROUGHNESS = 0.9;
 }
