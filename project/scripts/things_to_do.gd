@@ -95,6 +95,8 @@ var go_buttons := {}
 var icons := {}
 var fill_button: Button
 var reset_button: Button
+## Starts the weather station tour (weather_tour.gd, D-206).
+var tour_button: Button
 var _confirming_reset := false
 
 func _ready() -> void:
@@ -344,6 +346,15 @@ func start_over() -> void:
 	_notice.text = "Fresh start! The ditch has grown back and the weir is shut."
 	refresh()
 
+## Close the card and start the weather station tour (D-206). Not while
+## driving: the tour would leave the vehicle behind.
+func start_weather_tour() -> bool:
+	var tour := get_tree().get_first_node_in_group("weather_tour")
+	if tour == null or _driving():
+		return false
+	set_open(false)
+	return tour.start()
+
 ## Brim the pond so a kayak floats. Works with the weir shut too.
 func fill_pond() -> void:
 	var water := get_tree().get_first_node_in_group("water")
@@ -372,6 +383,8 @@ func refresh() -> void:
 		var button: Button = go_buttons[id]
 		button.disabled = driving
 		button.tooltip_text = "Get out of the vehicle first" if driving else ""
+	tour_button.disabled = driving
+	tour_button.tooltip_text = "Get out of the vehicle first" if driving else ""
 	var count := done_count(done)
 	_progress.text = "%d of %d done" % [count, ACTIVITIES.size()]
 	_stars.lit = count
@@ -436,6 +449,11 @@ func _build() -> void:
 	close.pressed.connect(set_open.bind(false))
 	_close_button = close
 	bottom.add_child(close)
+	tour_button = Button.new()
+	tour_button.text = "Weather station tour  (V)"
+	tour_button.add_theme_font_size_override("font_size", FONT_SIZE - 4)
+	tour_button.pressed.connect(start_weather_tour)
+	bottom.add_child(tour_button)
 	reset_button = Button.new()
 	reset_button.text = RESET_TEXT
 	reset_button.add_theme_font_size_override("font_size", FONT_SIZE - 4)

@@ -6,6 +6,16 @@ const DATA := {
 	"entries": [
 		{
 			"bullets": [
+				"**Five spots, best first.** The front lawn east of the House, then the West, East, Northwest and South pastures. Each says why it works and what holds it back: trees, buildings, Wi-Fi range and horses.",
+				"**A station at each stop.** A pole with a tripod, the white radiation shield, a rain gauge, a solar panel, and wind cups and a vane that turn with the wind. A tall beam and a label mark it from far off.",
+				"**It runs itself.** Every 20 seconds you're taken to the next spot, standing a few steps from the station. Walk and look around as much as you like.",
+				"**Or take the wheel.** Right arrow goes on, left arrow goes back, down arrow pauses, and V or Esc ends the tour. The Things to Do card (H) has a button for it too."
+			],
+			"summary": "Press V for a guided tour of the five best places on the farm for a home weather station, with a station set up at each one.",
+			"title": "December 3: Weather station tour"
+		},
+		{
+			"bullets": [
 				"**A wall of willows.** Hundreds of tall, slim willows crowd the banks round most of the pond, one to four deep, just like in the drone photos. You can walk through them to the water.",
 				"**Big willows.** A dozen big, bushy Pacific willows stand among them, most of them in a tall row across the middle of the pond.",
 				"**Russian olives.** Silvery grey-green trees along the south bank of the long east arm and at the far east end.",
@@ -448,14 +458,14 @@ const DATA := {
 		}
 	],
 	"stats": {
-		"code_lines": 25545,
-		"commits": 325,
-		"decisions": 205,
+		"code_lines": 26108,
+		"commits": 326,
+		"decisions": 206,
 		"models": 14,
 		"scenes": 26,
-		"scripts": 97,
-		"size_kb": 123928,
-		"test_lines": 7802,
+		"scripts": 99,
+		"size_kb": 123958,
+		"test_lines": 8025,
 		"textures": 49,
 		"vehicles": 3
 	}

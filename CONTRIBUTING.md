@@ -46,6 +46,7 @@ pulls the latest `sdlc` version (applied on the next restart or `/reload-plugins
   godot --headless -s res://tests/test_fountain.gd
   godot --headless -s res://tests/test_pond_trees.gd
   godot --headless -s res://tests/test_rainier_cherry.gd
+  godot --headless -s res://tests/test_weather_tour.gd
   godot --headless -s res://tests/test_swim.gd
   godot --headless -s res://tests/test_duck_house.gd
   godot --headless -s res://tests/test_fire.gd

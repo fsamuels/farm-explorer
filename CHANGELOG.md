@@ -10,6 +10,13 @@ players. Every release block is a `## Date: Title` heading, then a one-line
 regenerated `project/scripts/release_data.gd`; `tests/test_release_notes.gd`
 fails if the two disagree.
 
+## December 3: Weather station tour
+> Press V for a guided tour of the five best places on the farm for a home weather station, with a station set up at each one.
+- **Five spots, best first.** The front lawn east of the House, then the West, East, Northwest and South pastures. Each says why it works and what holds it back: trees, buildings, Wi-Fi range and horses.
+- **A station at each stop.** A pole with a tripod, the white radiation shield, a rain gauge, a solar panel, and wind cups and a vane that turn with the wind. A tall beam and a label mark it from far off.
+- **It runs itself.** Every 20 seconds you're taken to the next spot, standing a few steps from the station. Walk and look around as much as you like.
+- **Or take the wheel.** Right arrow goes on, left arrow goes back, down arrow pauses, and V or Esc ends the tour. The Things to Do card (H) has a button for it too.
+
 ## December 3: Willows round the pond and a cherry tree
 > A wall of willows now rings the pond where it grows in real life, with Russian olives along the east side and a cherry tree by the barn.
 - **A wall of willows.** Hundreds of tall, slim willows crowd the banks round most of the pond, one to four deep, just like in the drone photos. You can walk through them to the water.

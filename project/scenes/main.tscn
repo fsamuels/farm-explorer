@@ -81,6 +81,7 @@
 [ext_resource type="Script" path="res://scripts/pond_trees.gd" id="pond_trees_script"]
 [ext_resource type="Script" path="res://scripts/rainier_cherry.gd" id="rainier_cherry_script"]
 [ext_resource type="Script" path="res://scripts/house_interior.gd" id="107_house_interior"]
+[ext_resource type="Script" path="res://scripts/weather_tour.gd" id="weather_tour_script"]
 
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 1
@@ -1549,6 +1550,9 @@ script = ExtResource("62_whats_new")
 
 [node name="ThingsToDo" type="CanvasLayer" parent="."]
 script = ExtResource("64_things_to_do")
+
+[node name="WeatherTour" type="CanvasLayer" parent="."]
+script = ExtResource("weather_tour_script")
 
 [node name="SkyMenu" type="CanvasLayer" parent="."]
 script = ExtResource("57_sky_menu")
