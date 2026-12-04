@@ -10,8 +10,8 @@ players. Every release block is a `## Date: Title` heading, then a one-line
 regenerated `project/scripts/release_data.gd`; `tests/test_release_notes.gd`
 fails if the two disagree.
 
-## December 3: Willows round the pond, a cherry tree and paddock gates
-> The pond now follows its real shoreline from the drone photos, with willows round it, a cherry tree and new paddock gates.
+## December 3: A truer pond, willows, a cherry tree, paddock gates and a weather station tour
+> The pond follows its real shoreline, willows ring it, a cherry tree grows by the barn, gates open the paddocks and V starts a weather tour.
 - **A truer pond.** The pond's outline now follows the shoreline in the drone photos: a round bowl at the east end, a thin winding channel, and a big lobe in the middle. It is smaller than it was. The fountain, the willows and the ditch's pipe moved to match.
 - **A wall of willows.** Hundreds of tall, slim willows crowd the banks round most of the pond, one to four deep, just like in the drone photos. You can walk through them to the water.
 - **Big willows.** A dozen big, bushy Pacific willows stand among them, most of them in a tall row across the middle of the pond.
@@ -21,6 +21,10 @@ fails if the two disagree.
 - **The barn in view.** The trees on the pond's south-east bank are cleared so you can see the barn from the House, and the trees at the far east end stand back from the driveway.
 - **A Rainier cherry.** A 15 ft cherry tree, hung with yellow and red cherries, now grows in the strip of grass south of the barn.
 - **Paddock gates.** Three new swinging gates in the fence along the west side of the back paddocks: north, a wide middle one and south. Press E to open or close them.
+- **Weather station tour (V).** Five spots, best first: the front lawn east of the House, then the West, East, Northwest and South pastures. Each says why it works and what holds it back: trees, buildings, Wi-Fi range and horses.
+- **A station at each stop.** A pole with a tripod, the white radiation shield, a rain gauge, a solar panel, and wind cups and a vane that turn with the wind. A tall beam and a label mark it from far off.
+- **It runs itself.** Every 20 seconds you're taken to the next spot, standing a few steps from the station. Walk and look around as much as you like.
+- **Or take the wheel.** Right arrow goes on, left arrow goes back, down arrow pauses, and V or Esc ends the tour. The Things to Do card (H) has a button for it too.
 
 ## November 28: A fountain in the pond
 > A floating fountain now plays in the pond where the ditch comes in, with five spray patterns and coloured lights you can change.

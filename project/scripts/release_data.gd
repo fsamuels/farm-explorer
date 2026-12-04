@@ -14,10 +14,14 @@ const DATA := {
 				"**Room to paddle.** The kayaks' spot is kept clear, and no tree stands out in the open water.",
 				"**The barn in view.** The trees on the pond's south-east bank are cleared so you can see the barn from the House, and the trees at the far east end stand back from the driveway.",
 				"**A Rainier cherry.** A 15 ft cherry tree, hung with yellow and red cherries, now grows in the strip of grass south of the barn.",
-				"**Paddock gates.** Three new swinging gates in the fence along the west side of the back paddocks: north, a wide middle one and south. Press E to open or close them."
+				"**Paddock gates.** Three new swinging gates in the fence along the west side of the back paddocks: north, a wide middle one and south. Press E to open or close them.",
+				"**Weather station tour (V).** Five spots, best first: the front lawn east of the House, then the West, East, Northwest and South pastures. Each says why it works and what holds it back: trees, buildings, Wi-Fi range and horses.",
+				"**A station at each stop.** A pole with a tripod, the white radiation shield, a rain gauge, a solar panel, and wind cups and a vane that turn with the wind. A tall beam and a label mark it from far off.",
+				"**It runs itself.** Every 20 seconds you're taken to the next spot, standing a few steps from the station. Walk and look around as much as you like.",
+				"**Or take the wheel.** Right arrow goes on, left arrow goes back, down arrow pauses, and V or Esc ends the tour. The Things to Do card (H) has a button for it too."
 			],
-			"summary": "The pond now follows its real shoreline from the drone photos, with willows round it, a cherry tree and new paddock gates.",
-			"title": "December 3: Willows round the pond, a cherry tree and paddock gates"
+			"summary": "The pond follows its real shoreline, willows ring it, a cherry tree grows by the barn, gates open the paddocks and V starts a weather tour.",
+			"title": "December 3: A truer pond, willows, a cherry tree, paddock gates and a weather station tour"
 		},
 		{
 			"bullets": [
@@ -451,14 +455,14 @@ const DATA := {
 		}
 	],
 	"stats": {
-		"code_lines": 25573,
-		"commits": 328,
-		"decisions": 207,
+		"code_lines": 26136,
+		"commits": 329,
+		"decisions": 210,
 		"models": 14,
 		"scenes": 26,
-		"scripts": 97,
-		"size_kb": 123931,
-		"test_lines": 7895,
+		"scripts": 99,
+		"size_kb": 123949,
+		"test_lines": 7801,
 		"textures": 49,
 		"vehicles": 3
 	}
