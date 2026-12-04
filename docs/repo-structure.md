@@ -125,12 +125,14 @@ farm-sim/
     │   ├── garage_interior.gd     # the garage's cartoon workshop: counter, corkboard, shelves, laundry, outlined props — see D-201
     │   ├── house_porch.gd         # the House's front porch: slab, steps, posts and roof; the concrete apron by the garage doors — see D-199
     │   ├── house_backyard.gd      # the House's back yard: deck and steps, concrete pad, AC unit, willows and mulch, siding on garage and gables — see D-170, D-171
-    │   ├── willow.gd              # a tree-form willow grown in code from a seed (forking limbs, hanging leaf strands) — see D-171
+    │   ├── willow.gd              # a tree-form willow grown in code from a seed (forking limbs, hanging leaf strands) ; `droop` makes the upright, bushy Pacific form and `stalk_meshes()` the tall single-stalk one — see D-171, D-203, D-204
     │   ├── birch.gd               # a tall poplar-type tree grown in code from a seed (furrowed grey-brown trunk, bare below, narrow crown, heart-shaped leaves); first built as a birch — see D-192, D-196
     │   ├── back_yard_birches.gd   # the seven back-yard birches at their world spots, a view south-west left open — see D-192
     │   ├── back_yard_shed.gd      # the little grey shed with a red door in the back yard's north-west corner, built from primitives — see D-193
     │   ├── russian_olive.gd       # an older Russian olive grown in code from a seed (crooked stems, wide crown, silvery leaves) — see D-194
     │   ├── russian_olives.gd      # the ~88 Russian olives along the farm's north side: thin in the west, an old-growth forest along the House, thick in the east — see D-194, D-199
+    │   ├── pond_trees.gd          # the trees round the pond, from the drone imagery: a dozen big willows, a crowded wall of single-stalk willows, Russian olives, a few odd ones out — see D-203, D-204
+    │   ├── rainier_cherry.gd      # a 15 ft Rainier cherry in fruit south of the barn — see D-205
     │   ├── backyard_mockups.gd    # 35 back-yard ideas behind the House (30 realistic, 5 for fun), none roofed over the tub, O to step through them, a card and a hint — see D-184, D-190, D-197, D-198
     │   ├── mockup_kit.gd          # the mockups' building blocks: hot tubs on decks, fire tables, pavilions, counters, the Traeger, saunas, seating — see D-184, D-190
     │   ├── hot_tub_soak.gd        # get into a back-yard hot tub: underwear, a seat facing west, L lights, J jets, K sky scenes, steam — see D-190, D-191
