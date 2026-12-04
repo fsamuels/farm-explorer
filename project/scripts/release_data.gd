@@ -11,10 +11,11 @@ const DATA := {
 				"**Russian olives.** Silvery grey-green trees along the south bank of the long east arm and at the far east end.",
 				"**Odd ones out.** A dark conifer, a tree in orange fall colour and a dead snag at the west end, a few bare shrubs, and a dark-leaved willow at the east end.",
 				"**Room to paddle.** The kayaks' spot is kept clear, and no tree stands out in the open water.",
-				"**A Rainier cherry.** A 15 ft cherry tree, hung with yellow and red cherries, now grows in the strip of grass south of the barn."
+				"**A Rainier cherry.** A 15 ft cherry tree, hung with yellow and red cherries, now grows in the strip of grass south of the barn.",
+				"**Paddock gates.** Three new swinging gates in the fence along the west side of the back paddocks: north, a wide middle one and south. Press E to open or close them."
 			],
-			"summary": "A wall of willows now rings the pond where it grows in real life, with Russian olives along the east side and a cherry tree by the barn.",
-			"title": "December 3: Willows round the pond and a cherry tree"
+			"summary": "Willows now ring the pond, a cherry tree grows by the barn, and three new gates open the back paddocks' west fence.",
+			"title": "December 3: Willows round the pond, a cherry tree and paddock gates"
 		},
 		{
 			"bullets": [
@@ -449,13 +450,13 @@ const DATA := {
 	],
 	"stats": {
 		"code_lines": 25545,
-		"commits": 325,
-		"decisions": 205,
+		"commits": 326,
+		"decisions": 206,
 		"models": 14,
 		"scenes": 26,
 		"scripts": 97,
 		"size_kb": 123928,
-		"test_lines": 7802,
+		"test_lines": 7846,
 		"textures": 49,
 		"vehicles": 3
 	}

@@ -20,6 +20,7 @@ the Triumph TR6, BMW 2002 tii and the Front Barn's yellow Cub Cadet 550 UTV can 
 holding Ctrl is a super sprint and the map (M) also teleports you to named transport points in the back pastures, D-131 and D-139, and likewise to the three driveable vehicles, which the map also shows, D-144,
 a floating fountain plays in the pond where the ditch comes in, with five spray patterns and lamps in nine colours and six light patterns, run from a Fountain section in the sky menu (G), D-202,
 trees ring the pond where the drone imagery shows them: a dozen big Pacific willows, a crowded wall of tall single-stalk willows round most of the banks, Russian olives along the east arm, and a conifer, a tree in fall colour and a dead snag in the west lobe, D-203/D-204, and a Rainier cherry in fruit stands south of the barn, D-205,
+three swinging gates open the paddocks' west fence, D-206,
 and the irrigation ditch can be burned — 1 takes out a propane torch, hold the left mouse button to burn, with a wind-driven fire, tall dry grass and the "Burn the Ditch" quest, D-156,
 the real parcel boundary and (approximate) building footprints, and a ground
 plane textured with public NAIP aerial imagery as a stand-in for the real

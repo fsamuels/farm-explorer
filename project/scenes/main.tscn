@@ -536,10 +536,17 @@ point_count = 14
 
 [sub_resource type="Curve3D" id="Curve3D_paddocks_west"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -18.000, 0, -51.500, 0, 0, 0, 0, 0, 0, -18.714, 0, -48.536, 0, 0, 0, 0, 0, 0, -19.429, 0, -45.571, 0, 0, 0, 0, 0, 0, -20.143, 0, -42.607, 0, 0, 0, 0, 0, 0, -20.857, 0, -39.643, 0, 0, 0, 0, 0, 0, -21.571, 0, -36.679, 0, 0, 0, 0, 0, 0, -22.286, 0, -33.714, 0, 0, 0, 0, 0, 0, -23.000, 0, -30.750, 0, 0, 0, 0, 0, 0, -23.650, 0, -28.275, 0, 0, 0, 0, 0, 0, -24.300, 0, -25.800, 0, 0, 0, 0, 0, 0, -25.040, 0, -23.040, 0, 0, 0, 0, 0, 0, -25.780, 0, -20.280, 0, 0, 0, 0, 0, 0, -26.520, 0, -17.520, 0, 0, 0, 0, 0, 0, -27.260, 0, -14.760, 0, 0, 0, 0, 0, 0, -28.000, 0, -12.000, 0, 0, 0, 0, 0, 0, -29.000, 0, -8.500, 0, 0, 0, 0, 0, 0, -30.000, 0, -5.000, 0, 0, 0, 0, 0, 0, -30.650, 0, -1.900, 0, 0, 0, 0, 0, 0, -31.300, 0, 1.200),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -18.714, 0.000, -48.536, 0, 0, 0, 0, 0, 0, -19.429, 0.000, -45.571, 0, 0, 0, 0, 0, 0, -20.143, 0.000, -42.607, 0, 0, 0, 0, 0, 0, -20.857, 0.000, -39.643, 0, 0, 0, 0, 0, 0, -21.571, 0.000, -36.679, 0, 0, 0, 0, 0, 0, -22.286, 0.000, -33.714, 0, 0, 0, 0, 0, 0, -23.000, 0.000, -30.750),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
 }
-point_count = 19
+point_count = 7
+
+[sub_resource type="Curve3D" id="Curve3D_paddocks_west_b"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -24.300, 0.000, -25.800, 0, 0, 0, 0, 0, 0, -25.040, 0.000, -23.040, 0, 0, 0, 0, 0, 0, -25.780, 0.000, -20.280, 0, 0, 0, 0, 0, 0, -26.520, 0.000, -17.520, 0, 0, 0, 0, 0, 0, -27.260, 0.000, -14.760, 0, 0, 0, 0, 0, 0, -28.000, 0.000, -12.000, 0, 0, 0, 0, 0, 0, -29.000, 0.000, -8.500, 0, 0, 0, 0, 0, 0, -30.000, 0.000, -5.000, 0, 0, 0, 0, 0, 0, -30.650, 0.000, -1.900),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
 
 [sub_resource type="Curve3D" id="Curve3D_paddocks_south"]
 _data = {
@@ -909,6 +916,25 @@ closed = false
 [node name="Paddocks_West" parent="BackFences" instance=ExtResource("44_fence_path_scene")]
 curve = SubResource("Curve3D_paddocks_west")
 closed = false
+
+[node name="Paddocks_West_B" parent="BackFences" instance=ExtResource("44_fence_path_scene")]
+curve = SubResource("Curve3D_paddocks_west_b")
+closed = false
+
+[node name="Paddocks_Gate_North" parent="BackFences" instance=ExtResource("45_gate_scene")]
+transform = Transform3D(-0.234192, 0, -0.972190, 0, 1, 0, 0.972190, 0, -0.234192, -18.000, 0, -51.500)
+width = 3.049
+open_angle_plus_z_deg = 80.0
+
+[node name="Paddocks_Gate_Middle" parent="BackFences" instance=ExtResource("45_gate_scene")]
+transform = Transform3D(-0.254012, 0, -0.967201, 0, 1, 0, 0.967201, 0, -0.254012, -23.000, 0, -30.750)
+width = 5.118
+open_angle_deg = 86.0
+open_angle_plus_z_deg = 81.0
+
+[node name="Paddocks_Gate_South" parent="BackFences" instance=ExtResource("45_gate_scene")]
+transform = Transform3D(-0.205215, 0, -0.978717, 0, 1, 0, 0.978717, 0, -0.205215, -30.650, 0, -1.900)
+width = 3.167
 
 [node name="Paddocks_South" parent="BackFences" instance=ExtResource("44_fence_path_scene")]
 curve = SubResource("Curve3D_paddocks_south")

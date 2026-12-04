@@ -163,6 +163,7 @@ farm-sim/
     │   └── weather.gd             # Clear / Rain / Snow: camera-following particles, roof/tree occlusion, overcast sky, cycled with R — see D-95
     ├── tests/                    # headless test scripts (extends SceneTree), excluded from export — see CONTRIBUTING.md
     │   ├── test_map_math.gd       # unit tests for map_math.gd
+    │   ├── test_paddock_gates.gd  # loads main.tscn, checks the three paddock gates meet their fence posts (D-206)
     │   ├── test_map_scene.gd      # loads main.tscn, checks the map's collected data and M pause toggle
     │   ├── test_wall_layout.gd    # unit tests for wall_layout.gd
     │   ├── test_shop.gd           # loads main.tscn, checks the Shop's walls block and its three doors open and close
