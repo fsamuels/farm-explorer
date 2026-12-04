@@ -70,6 +70,8 @@ const WALL_EAST_X := 118.0
 const WALL_SOUTH := 0.3
 ## Where the ground is MAX_FLOOD below the rim, as a distance inside the outline.
 const WALL_INNER_SDF := -2.3
+## Where the pond is narrow, stalks stand only in this outer share of its half-width (D-210).
+const WALL_NARROW_SHARE := 0.5
 const STALK_SPACING := 1.15
 const STALK_MIN_HEIGHT := 7.0
 const STALK_MAX_HEIGHT := 12.0
@@ -77,13 +79,17 @@ const STALK_VARIANTS := 8
 const STALK_POOL_HEIGHT := 10.0
 ## Kept clear of stalks, each x, z, radius: the two kayaks at the waist, the
 ## ditch's inlet pipe, and where the Front Pond transport point puts you down.
-const KEEP_CLEAR := [Vector3(1.5, 19.7, 4.0), Vector3(59.4, 38.0, 3.0), Vector3(109.4, -18.6, 3.0)]
+const KEEP_CLEAR := [Vector3(1.5, 19.7, 4.0), Vector3(59.4, 41.0, 3.0), Vector3(109.4, -18.6, 3.0)]
 ## Stretches of bank cleared of trees (D-207), each the two ends of a stretch
 ## (x, z) and how far either side of it, and past its ends, it is clear: the
 ## east arm's south bank on the line from the House to the Front Barn, so you
 ## can see the barn from the House. The olives that stood there and the one at
 ## (101.5, 16.5) in front of the barn's middle are gone too.
-const CLEARINGS := [[Vector2(110.3, 14.3), Vector2(125.0, 5.9), 7.0]]
+const CLEARINGS := [
+	[Vector2(110.3, 14.3), Vector2(125.0, 5.9), 7.0],
+	# Where the line from the House to the barn crosses the narrow channel (D-210).
+	[Vector2(98.5, 3.7), Vector2(107.5, 12.2), 4.0],
+]
 ## No stalk east of this (D-207): the east end's trunks stand a few feet back
 ## from the driveway along the farm's east side (its dirt edge at about x 138.5).
 const EAST_EDGE_X := 137.5
@@ -114,7 +120,7 @@ const OTHERS := [
 	["Snag", Vector2(-14.5, 13), 9.0],
 	["DeadShrub", Vector2(-17, 48), 3.5],
 	["DeadShrub", Vector2(8, 59), 3.0],
-	["DeadShrub", Vector2(52, 39.5), 3.0],
+	["DeadShrub", Vector2(52, 44.5), 3.0],
 	["DarkWillow", Vector2(134, -6.5), 12.0],
 ]
 
@@ -272,6 +278,10 @@ static func in_wall(p: Vector2, noise: FastNoiseLite, south := NAN) -> bool:
 	var sdf := TerrainMath.pond_sdf(p.x, p.y)
 	if sdf > WALL_INNER_SDF + WALL_MAX or sdf < WALL_INNER_SDF:
 		return false
+	# In a narrow stretch WALL_INNER_SDF reaches the middle of the water, so keep
+	# stalks to the outer share of the half-width there (D-210).
+	if sdf < -WALL_NARROW_SHARE * local_halfwidth(p):
+		return false
 	var depth := lerpf(WALL_MIN, WALL_MAX, clampf(noise.get_noise_2d(p.x, p.y) * 0.9 + 0.5, 0.0, 1.0))
 	if sdf > WALL_INNER_SDF + depth:
 		return false
@@ -280,6 +290,24 @@ static func in_wall(p: Vector2, noise: FastNoiseLite, south := NAN) -> bool:
 	if is_nan(south):
 		south = shore_facing(p).y
 	return south > WALL_SOUTH
+
+## The pond's half-width at `p`: the radius of the tapered circle nearest it.
+static func local_halfwidth(p: Vector2) -> float:
+	var caps := TerrainMath.pond_capsules()
+	var best := INF
+	var r := 0.0
+	var i := 0
+	while i + 5 < caps.size():
+		var a := Vector2(caps[i], caps[i + 1])
+		var ab := Vector2(caps[i + 3], caps[i + 4]) - a
+		var t := clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0) if ab.length_squared() > 0.0 else 0.0
+		var rad := lerpf(caps[i + 2], caps[i + 5], t)
+		var d := p.distance_to(a + ab * t) - rad
+		if d < best:
+			best = d
+			r = rad
+		i += 6
+	return r
 
 ## The way the shore faces at `p`: the pond outline's outward normal.
 static func shore_facing(p: Vector2) -> Vector2:

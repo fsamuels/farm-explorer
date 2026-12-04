@@ -562,7 +562,7 @@ func _build_pipe_mouths() -> void:
 		if mouth[2]:
 			var step := 0
 			while TerrainMath.height_at(at.x, at.y) > -0.8 and step < 200:
-				at -= dir * 0.2
+				at += dir * 0.2
 				step += 1
 			_inlet_mouth = at
 			_inlet_dir = dir
@@ -628,6 +628,7 @@ func _build_outfall() -> void:
 	var start_y := TerrainMath.height_at(_inlet_mouth.x, _inlet_mouth.y) + 0.12
 	var s := 0.0
 	var k := 0
+	var prev_ground := INF
 	while s <= OUTFALL_MAX_LENGTH:
 		var at := _inlet_mouth + _inlet_dir * s
 		var ground := TerrainMath.height_at(at.x, at.y) + 0.05
@@ -645,9 +646,12 @@ func _build_outfall() -> void:
 			var a := (k - 1) * 2
 			indices.append_array(PackedInt32Array([a, a + 1, a + 2, a + 1, a + 3, a + 2]))
 		k += 1
-		# Stop once the bank has reached the pond's floor.
-		if ground <= -WaterData.POND_DEPTH + 0.1:
+		# Stop once the bank has reached the pond's floor, or the bottom of a
+		# narrow stretch that never gets that deep (D-210), so the stream never
+		# climbs the far bank.
+		if ground <= -WaterData.POND_DEPTH + 0.1 or (k > 1 and ground > prev_ground + 0.001):
 			break
+		prev_ground = ground
 		s += OUTFALL_STEP
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)

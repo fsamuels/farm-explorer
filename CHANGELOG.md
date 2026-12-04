@@ -10,8 +10,9 @@ players. Every release block is a `## Date: Title` heading, then a one-line
 regenerated `project/scripts/release_data.gd`; `tests/test_release_notes.gd`
 fails if the two disagree.
 
-## December 3: Willows, a cherry tree, paddock gates and a weather station tour
-> Willows ring the pond, a cherry tree grows by the barn, new gates open the paddocks, and V starts a weather station tour.
+## December 3: A truer pond, willows, a cherry tree, paddock gates and a weather station tour
+> The pond follows its real shoreline, willows ring it, a cherry tree grows by the barn, gates open the paddocks and V starts a weather tour.
+- **A truer pond.** The pond's outline now follows the shoreline in the drone photos: a round bowl at the east end, a thin winding channel, and a big lobe in the middle. It is smaller than it was. The fountain, the willows and the ditch's pipe moved to match.
 - **A wall of willows.** Hundreds of tall, slim willows crowd the banks round most of the pond, one to four deep, just like in the drone photos. You can walk through them to the water.
 - **Big willows.** A dozen big, bushy Pacific willows stand among them, most of them in a tall row across the middle of the pond.
 - **Russian olives.** Silvery grey-green trees along the south bank of the long east arm and at the far east end.

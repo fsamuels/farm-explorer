@@ -27,6 +27,7 @@ farm-sim/
 ├── tools/
 │   ├── water_overlay.py          # draws the traced ditch/pond over the imagery with numbered vertices, for review (D-140)
 │   ├── build_water_data.py       # regenerates project/scripts/water_data.gd from docs/gis/water-features-*.json (D-140)
+│   ├── fit_pond_photos.py        # fits the pond's spine to drone photos (shed/pen control points, water by colour); --write updates the JSON (D-210)
 │   ├── build_star_data.py        # regenerates project/scripts/star_data.gd from the Yale Bright Star Catalogue JSON (D-104)
 │   ├── build_world_data.py       # regenerates project/scripts/world_data.gd and road_data.gd and textures/world/naip_world.jpg from USGS 3DEP, Census TIGERweb roads and NAIP; cuts the road beds and snaps roads to the photo, drops those with no road under them, and marks each point asphalt or gravel (D-148, D-150, D-154)
 │   ├── build_horizon_data.py     # regenerates project/scripts/horizon_data.gd from USGS 3DEP elevations and the US Wind Turbine Database (D-133)

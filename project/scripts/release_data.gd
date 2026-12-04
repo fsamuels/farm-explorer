@@ -6,6 +6,7 @@ const DATA := {
 	"entries": [
 		{
 			"bullets": [
+				"**A truer pond.** The pond's outline now follows the shoreline in the drone photos: a round bowl at the east end, a thin winding channel, and a big lobe in the middle. It is smaller than it was. The fountain, the willows and the ditch's pipe moved to match.",
 				"**A wall of willows.** Hundreds of tall, slim willows crowd the banks round most of the pond, one to four deep, just like in the drone photos. You can walk through them to the water.",
 				"**Big willows.** A dozen big, bushy Pacific willows stand among them, most of them in a tall row across the middle of the pond.",
 				"**Russian olives.** Silvery grey-green trees along the south bank of the long east arm and at the far east end.",
@@ -19,8 +20,8 @@ const DATA := {
 				"**It runs itself.** Every 20 seconds you're taken to the next spot, standing a few steps from the station. Walk and look around as much as you like.",
 				"**Or take the wheel.** Right arrow goes on, left arrow goes back, down arrow pauses, and V or Esc ends the tour. The Things to Do card (H) has a button for it too."
 			],
-			"summary": "Willows ring the pond, a cherry tree grows by the barn, new gates open the paddocks, and V starts a weather station tour.",
-			"title": "December 3: Willows, a cherry tree, paddock gates and a weather station tour"
+			"summary": "The pond follows its real shoreline, willows ring it, a cherry tree grows by the barn, gates open the paddocks and V starts a weather tour.",
+			"title": "December 3: A truer pond, willows, a cherry tree, paddock gates and a weather station tour"
 		},
 		{
 			"bullets": [
@@ -454,14 +455,14 @@ const DATA := {
 		}
 	],
 	"stats": {
-		"code_lines": 26124,
-		"commits": 331,
-		"decisions": 209,
+		"code_lines": 26136,
+		"commits": 329,
+		"decisions": 210,
 		"models": 14,
 		"scenes": 26,
 		"scripts": 99,
-		"size_kb": 123948,
-		"test_lines": 7793,
+		"size_kb": 123949,
+		"test_lines": 7801,
 		"textures": 49,
 		"vehicles": 3
 	}

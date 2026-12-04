@@ -1,6 +1,6 @@
 extends Node3D
-## A floating fountain in the pond (D-202), out in the open water off the pipe
-## where the ditch comes in. A dark float carries a centre jet, a ring of
+## A floating fountain in the pond (D-202), out in the open water of the middle
+## lobe, about 16 m from where the ditch comes in (D-210). A dark float carries a centre jet, a ring of
 ## FountainMath.RING_JETS jets and a lamp under each ring jet. The sky menu's
 ## Fountain section (sky_menu.gd) switches it on and off and picks its spray
 ## pattern, light colour, light pattern, brightness and whether the lights are
@@ -17,8 +17,8 @@ const TerrainMath := preload("res://scripts/terrain_math.gd")
 signal changed
 
 ## Where the fountain floats (x, z): the deep, flat middle of the pond's wide
-## east lobe, about 11 m out from the inlet pipe's mouth.
-@export var spot := Vector2(62.0, 30.0)
+## middle lobe, about 16 m out from the inlet pipe's mouth (D-210).
+@export var spot := Vector2(68.0, 27.0)
 @export var water_path: NodePath = ^"../Water"
 @export var time_of_day_path: NodePath = ^"../TimeOfDay"
 
