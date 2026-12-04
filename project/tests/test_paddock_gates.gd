@@ -1,5 +1,5 @@
 extends SceneTree
-## Tests for the three gates in the paddocks' west fence (D-203). Run headless
+## Tests for the three gates in the paddocks' west fence (D-206). Run headless
 ## from project/:
 ##   godot --headless -s res://tests/test_paddock_gates.gd
 

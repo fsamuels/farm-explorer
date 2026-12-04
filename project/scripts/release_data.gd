@@ -6,11 +6,16 @@ const DATA := {
 	"entries": [
 		{
 			"bullets": [
-				"**Where they are.** One at the north end, a wide one in the middle that spans two fence sections, and one at the south end.",
-				"**Open and close.** Walk up to one and press E. It swings away from you."
+				"**A wall of willows.** Hundreds of tall, slim willows crowd the banks round most of the pond, one to four deep, just like in the drone photos. You can walk through them to the water.",
+				"**Big willows.** A dozen big, bushy Pacific willows stand among them, most of them in a tall row across the middle of the pond.",
+				"**Russian olives.** Silvery grey-green trees along the south bank of the long east arm and at the far east end.",
+				"**Odd ones out.** A dark conifer, a tree in orange fall colour and a dead snag at the west end, a few bare shrubs, and a dark-leaved willow at the east end.",
+				"**Room to paddle.** The kayaks' spot is kept clear, and no tree stands out in the open water.",
+				"**A Rainier cherry.** A 15 ft cherry tree, hung with yellow and red cherries, now grows in the strip of grass south of the barn.",
+				"**Paddock gates.** Three new swinging gates in the fence along the west side of the back paddocks: north, a wide middle one and south. Press E to open or close them."
 			],
-			"summary": "Three new swinging gates in the fence along the west side of the back paddocks.",
-			"title": "December 3: Gates in the paddock fence"
+			"summary": "Willows now ring the pond, a cherry tree grows by the barn, and three new gates open the back paddocks' west fence.",
+			"title": "December 3: Willows round the pond, a cherry tree and paddock gates"
 		},
 		{
 			"bullets": [
@@ -444,14 +449,14 @@ const DATA := {
 		}
 	],
 	"stats": {
-		"code_lines": 24834,
-		"commits": 325,
-		"decisions": 203,
+		"code_lines": 25545,
+		"commits": 326,
+		"decisions": 206,
 		"models": 14,
 		"scenes": 26,
-		"scripts": 95,
-		"size_kb": 123886,
-		"test_lines": 7602,
+		"scripts": 97,
+		"size_kb": 123928,
+		"test_lines": 7846,
 		"textures": 49,
 		"vehicles": 3
 	}
