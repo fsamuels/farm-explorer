@@ -10,6 +10,15 @@ players. Every release block is a `## Date: Title` heading, then a one-line
 regenerated `project/scripts/release_data.gd`; `tests/test_release_notes.gd`
 fails if the two disagree.
 
+## December 3: Willows round the pond and a cherry tree
+> A wall of willows now rings the pond where it grows in real life, with Russian olives along the east side and a cherry tree by the barn.
+- **A wall of willows.** Hundreds of tall, slim willows crowd the banks round most of the pond, one to four deep, just like in the drone photos. You can walk through them to the water.
+- **Big willows.** A dozen big, bushy Pacific willows stand among them, most of them in a tall row across the middle of the pond.
+- **Russian olives.** Silvery grey-green trees along the south bank of the long east arm and at the far east end.
+- **Odd ones out.** A dark conifer, a tree in orange fall colour and a dead snag at the west end, a few bare shrubs, and a dark-leaved willow at the east end.
+- **Room to paddle.** The kayaks' spot is kept clear, and no tree stands out in the open water.
+- **A Rainier cherry.** A 15 ft cherry tree, hung with yellow and red cherries, now grows in the strip of grass south of the barn.
+
 ## November 28: A fountain in the pond
 > A floating fountain now plays in the pond where the ditch comes in, with five spray patterns and coloured lights you can change.
 - **Where it is.** Out in the open water off the pipe where the ditch empties into the pond. It floats on the water and rises and falls with the pond.
