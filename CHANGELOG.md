@@ -17,6 +17,7 @@ fails if the two disagree.
 - **Russian olives.** Silvery grey-green trees along the south bank of the long east arm and at the far east end.
 - **Odd ones out.** A dark conifer, a tree in orange fall colour and a dead snag at the west end, a few bare shrubs, and a dark-leaved willow at the east end.
 - **Room to paddle.** The kayaks' spot is kept clear, and no tree stands out in the open water.
+- **The barn in view.** The trees on the pond's south-east bank are cleared so you can see the barn from the House, and the trees at the far east end stand back from the driveway.
 - **A Rainier cherry.** A 15 ft cherry tree, hung with yellow and red cherries, now grows in the strip of grass south of the barn.
 - **Paddock gates.** Three new swinging gates in the fence along the west side of the back paddocks: north, a wide middle one and south. Press E to open or close them.
 
