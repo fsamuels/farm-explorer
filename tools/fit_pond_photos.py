@@ -13,7 +13,7 @@ Usage (needs opencv-python-headless, numpy, scikit-image, scipy):
     python3 tools/fit_pond_photos.py [photo_dir] [out_dir]
 Prints the new spine and writes fit.png (the photos' water outline and the
 fitted shape over the warped photo) to out_dir. Pass --write to put the spine
-into the JSON (the points west of X_JOIN are kept as they were).
+into the JSON (the old points west of BRIDGE are kept as they were).
 """
 import json
 import re
@@ -170,12 +170,14 @@ def main():
     # Order from the north-east end to the west and write it out.
     if spine[0][0] < spine[-1][0]:
         spine.reverse()
-    # Trim the needle-thin tip at the north-east end, and end the west with a
-    # bridge into the old trace, whose first point is at x < X_JOIN.
+    # Trim the needle-thin tips at both ends (where the water leaves the photo or
+    # goes under trees), and end the west with a bridge into the old trace,
+    # whose first point is at x < X_JOIN.
     while spine[0][2] < 1.5:
         spine.pop(0)
-    spine[-1][2] = max(spine[-1][2], 1.5)
-    spine.append(BRIDGE)
+    while spine[-1][2] < 2.5:
+        spine.pop()
+    spine.append(list(BRIDGE))
     spine = [[round(float(v), 1) for v in p] for p in spine]
     print("spine:", spine)
     img = base.copy()
@@ -189,7 +191,7 @@ def main():
     if "--write" in sys.argv:
         text = DATA.read_text()
         m = re.search(r'("spine_x_z_halfwidth_m": \[\n\s*)(.*?)(\n\s*\])', text, re.S)
-        old = [p for p in json.loads("[" + m.group(2) + "]") if p[0] < X_JOIN]
+        old = [p for p in json.loads("[" + m.group(2) + "]") if p[0] < BRIDGE[0]]
         row = ",".join("[%g, %g, %g]" % tuple(p) for p in spine + old)
         DATA.write_text(text[:m.start(2)] + row + text[m.end(2):])
         print("wrote", DATA)

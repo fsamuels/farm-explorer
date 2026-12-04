@@ -174,6 +174,8 @@ func _test_scene() -> void:
 		_check(verts.size() >= 8, "the stream has some length: %s vertices" % verts.size())
 		_check(Vector2(verts[0].x, verts[0].z).distance_to(Vector2(59.4, 41.0)) < 4.0, "and starts at the pipe's mouth on the bank")
 		_check(verts[verts.size() - 1].y < verts[0].y - 1.0, "and runs down the bank")
+		var last := verts[verts.size() - 1]
+		_check(TerrainMath.pond_sdf(last.x, last.z) < -2.0, "and stops in the pond, not up the far bank (D-210)")
 	var depth_in_ditch: float = water.water_depth_at(255.0, 10.0)
 	_near(depth_in_ditch, WaterMath.ditch_water_depth(1.0), "water in the ditch at the road", 0.05)
 	_check(is_nan(water.water_surface_at(0.0, -60.0)), "no water on dry ground")
