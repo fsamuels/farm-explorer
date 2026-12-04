@@ -17,8 +17,8 @@ const TerrainMath := preload("res://scripts/terrain_math.gd")
 signal changed
 
 ## Where the fountain floats (x, z): the deep, flat middle of the pond's wide
-## east lobe, about 11 m out from the inlet pipe's mouth.
-@export var spot := Vector2(62.0, 30.0)
+## middle lobe, about 16 m out from the inlet pipe's mouth (D-210).
+@export var spot := Vector2(68.0, 27.0)
 @export var water_path: NodePath = ^"../Water"
 @export var time_of_day_path: NodePath = ^"../TimeOfDay"
 

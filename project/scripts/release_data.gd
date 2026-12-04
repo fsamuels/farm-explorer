@@ -6,6 +6,7 @@ const DATA := {
 	"entries": [
 		{
 			"bullets": [
+				"**A truer pond.** The pond's outline now follows the shoreline in the drone photos: a round bowl at the east end, a thin winding channel, and a big lobe in the middle. It is smaller than it was. The fountain, the willows and the ditch's pipe moved to match.",
 				"**A wall of willows.** Hundreds of tall, slim willows crowd the banks round most of the pond, one to four deep, just like in the drone photos. You can walk through them to the water.",
 				"**Big willows.** A dozen big, bushy Pacific willows stand among them, most of them in a tall row across the middle of the pond.",
 				"**Russian olives.** Silvery grey-green trees along the south bank of the long east arm and at the far east end.",
@@ -15,7 +16,7 @@ const DATA := {
 				"**A Rainier cherry.** A 15 ft cherry tree, hung with yellow and red cherries, now grows in the strip of grass south of the barn.",
 				"**Paddock gates.** Three new swinging gates in the fence along the west side of the back paddocks: north, a wide middle one and south. Press E to open or close them."
 			],
-			"summary": "Willows now ring the pond, a cherry tree grows by the barn, and three new gates open the back paddocks' west fence.",
+			"summary": "The pond now follows its real shoreline from the drone photos, with willows round it, a cherry tree and new paddock gates.",
 			"title": "December 3: Willows round the pond, a cherry tree and paddock gates"
 		},
 		{
@@ -450,14 +451,14 @@ const DATA := {
 		}
 	],
 	"stats": {
-		"code_lines": 25561,
-		"commits": 327,
+		"code_lines": 25573,
+		"commits": 328,
 		"decisions": 207,
 		"models": 14,
 		"scenes": 26,
 		"scripts": 97,
-		"size_kb": 123944,
-		"test_lines": 7887,
+		"size_kb": 123931,
+		"test_lines": 7895,
 		"textures": 49,
 		"vehicles": 3
 	}

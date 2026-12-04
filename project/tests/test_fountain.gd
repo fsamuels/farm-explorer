@@ -105,7 +105,7 @@ func _test_scene() -> void:
 	# In the pond, off the inlet pipe, well clear of the bank.
 	var spot: Vector2 = fountain.spot
 	_check(TerrainMath.height_at(spot.x, spot.y) < -WaterData.POND_DEPTH + 0.1, "the fountain sits over the deepest floor")
-	_check(spot.distance_to(Vector2(59.4, 41.0)) < 15.0, "the fountain is near where the ditch comes in")
+	_check(spot.distance_to(Vector2(59.4, 41.0)) < 20.0, "the fountain is near where the ditch comes in")
 	_check(TerrainMath.pond_sdf(spot.x, spot.y) < -9.0, "the fountain is well inside the pond")
 	var float_node: Node3D = fountain.get_node("Float")
 	var jet: CPUParticles3D = float_node.get_node("Jet0")

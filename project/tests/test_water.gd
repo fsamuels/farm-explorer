@@ -31,7 +31,7 @@ func _test_route() -> void:
 	var length := WaterMath.route_length()
 	_check(length > 300.0 and length < 800.0, "the route from the weir to the pond is a few hundred metres: %s" % length)
 	_check(WaterMath.point_at(0.0).distance_to(WaterData.WEIR) < 0.01, "the route starts at the weir")
-	_check(WaterMath.point_at(length).distance_to(Vector2(59.4, 38.0)) < 0.01, "the route ends at the pond inlet")
+	_check(WaterMath.point_at(length).distance_to(Vector2(59.4, 41.0)) < 0.01, "the route ends at the pond inlet")
 	_check(not WaterMath.is_buried_at(5.0), "the ditch is open at the weir")
 	_check(WaterMath.is_buried_at(WaterMath.nearest_on_route(258.2, -46.0).x), "the driveway culvert is buried")
 	_check(WaterMath.is_buried_at(length - 3.0), "the last stretch into the pond is buried")
@@ -172,7 +172,7 @@ func _test_scene() -> void:
 	if outfall != null:
 		var verts: PackedVector3Array = outfall.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		_check(verts.size() >= 8, "the stream has some length: %s vertices" % verts.size())
-		_check(Vector2(verts[0].x, verts[0].z).distance_to(Vector2(59.4, 38.0)) < 4.0, "and starts at the pipe's mouth on the bank")
+		_check(Vector2(verts[0].x, verts[0].z).distance_to(Vector2(59.4, 41.0)) < 4.0, "and starts at the pipe's mouth on the bank")
 		_check(verts[verts.size() - 1].y < verts[0].y - 1.0, "and runs down the bank")
 	var depth_in_ditch: float = water.water_depth_at(255.0, 10.0)
 	_near(depth_in_ditch, WaterMath.ditch_water_depth(1.0), "water in the ditch at the road", 0.05)

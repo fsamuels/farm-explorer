@@ -61,12 +61,20 @@ func _test_pond() -> void:
 	# The narrow neck between the lobes is shallower than the lobes but still cut.
 	var neck := TerrainMath.height_at(22.0, 37.0)
 	_check(neck < -1.0 and neck > -depth + 0.2, "the neck is shallower than the lobes: %s" % neck)
-	# Outside the outline is level; the outline reaches about x=131 in the east and x=-55 in the west.
+	# Outside the outline is level; the outline reaches about x=122 in the east (fitted to the drone photos, D-210) and x=-55 in the west.
 	_near(TerrainMath.height_at(66.0, 60.0), 0.0, "level south of the middle lobe", 0.0001)
-	_check(TerrainMath.pond_sdf(128.0, -9.0) < 0.0, "pond reaches x=128 in the east")
+	_check(TerrainMath.pond_sdf(121.0, -9.0) < 0.0, "pond reaches x=121 in the east")
 	_check(TerrainMath.pond_sdf(-53.0, 12.0) < 0.0, "pond reaches x=-53 in the west")
 	_check(TerrainMath.pond_sdf(140.0, -15.0) > 0.0, "pond ends before x=140")
 	_check(TerrainMath.pond_sdf(-65.0, 12.0) > 0.0, "pond ends before x=-65")
+	# The outline follows the water in the drone photos (D-210): points that are open water
+	# in both December and November photos are inside it, bank and meadow points are outside.
+	for p in [Vector2(76, 28), Vector2(66, 27), Vector2(117, 2), Vector2(120, -6), Vector2(110, 6.5),
+			Vector2(100, 8.5), Vector2(93, 13), Vector2(88, 19), Vector2(58, 39), Vector2(48, 40)]:
+		_check(TerrainMath.pond_sdf(p.x, p.y) < -1.0, "photo water at %s is inside the pond" % p)
+	for p in [Vector2(60, 15), Vector2(100, 0), Vector2(70, 46), Vector2(95, 22), Vector2(110, 16),
+			Vector2(80, 40), Vector2(85, 10)]:
+		_check(TerrainMath.pond_sdf(p.x, p.y) > 2.0, "photo bank at %s is outside the pond" % p)
 	# Never cuts upward, and the rim is level.
 	for p in [Vector2(100, 5), Vector2(50, 30), Vector2(0, 33), Vector2(-40, 15), Vector2(10, 20)]:
 		_check(TerrainMath.height_at(p.x, p.y) <= 0.0, "pond never rises above level at %s" % p)
@@ -129,7 +137,7 @@ func _test_shore_cut() -> void:
 	# Across the line the pond goes from nothing to a bank: shore sdf is near zero on it.
 	_check(absf(TerrainMath.pond_sdf(-27.5, 8.9)) < 0.1, "the shore line is the pond's rim")
 	# The rest of the pond is as it was: the east lobe and the middle, and the east end of the west lobe.
-	_check(TerrainMath.pond_sdf(100.0, 0.0) < 0.0, "east lobe untouched")
+	_check(TerrainMath.pond_sdf(100.0, 8.0) < 0.0, "east lobe untouched")
 	_check(TerrainMath.pond_sdf(-5.0, 20.0) < 0.0, "pond south-east of the line's east end untouched")
 	_check(TerrainMath.pond_sdf(-28.0, 19.0) < -7.4, "the west lobe is still deep at its middle")
 
