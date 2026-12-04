@@ -455,13 +455,13 @@ const DATA := {
 	],
 	"stats": {
 		"code_lines": 26124,
-		"commits": 327,
-		"decisions": 208,
+		"commits": 331,
+		"decisions": 209,
 		"models": 14,
 		"scenes": 26,
 		"scripts": 99,
-		"size_kb": 123964,
-		"test_lines": 8110,
+		"size_kb": 123948,
+		"test_lines": 7793,
 		"textures": 49,
 		"vehicles": 3
 	}

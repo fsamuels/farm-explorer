@@ -1,5 +1,5 @@
 extends CanvasLayer
-## The weather station tour (D-208): the five best places on the farm for a
+## The weather station tour (D-209): the five best places on the farm for a
 ## home weather station (a Davis or Ambient one), best first. Press V (or use
 ## the button on the Things to Do card) and the tour puts a station at the
 ## first spot, sets you down a few metres away looking at it, and shows why the

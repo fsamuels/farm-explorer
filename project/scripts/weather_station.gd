@@ -1,5 +1,5 @@
 extends Node3D
-## A home weather station on a pole (D-208), the kind Davis and Ambient sell:
+## A home weather station on a pole (D-209), the kind Davis and Ambient sell:
 ## a 3.2 m mast on a tripod, a crossarm at about 1.6 m with the stacked white
 ## radiation shield (temperature and humidity) on one end and the rain gauge on
 ## the other, a small solar panel facing south, and the anemometer cups and

@@ -133,8 +133,8 @@ farm-sim/
     │   ├── russian_olives.gd      # the ~88 Russian olives along the farm's north side: thin in the west, an old-growth forest along the House, thick in the east — see D-194, D-199
     │   ├── pond_trees.gd          # the trees round the pond, from the drone imagery: a dozen big willows, a crowded wall of single-stalk willows, Russian olives, a few odd ones out — see D-203, D-204
     │   ├── rainier_cherry.gd      # a 15 ft Rainier cherry in fruit south of the barn — see D-205
-    │   ├── weather_tour.gd        # the weather station tour (V): five best spots for a home station, best first, auto-advancing with ← → ↓ V controls — see D-208
-    │   ├── weather_station.gd     # the tour's Davis/Ambient-style station: mast, shield, rain gauge, solar panel, spinning cups and vane — see D-208
+    │   ├── weather_tour.gd        # the weather station tour (V): five best spots for a home station, best first, auto-advancing with ← → ↓ V controls — see D-209
+    │   ├── weather_station.gd     # the tour's Davis/Ambient-style station: mast, shield, rain gauge, solar panel, spinning cups and vane — see D-209
     │   ├── backyard_mockups.gd    # 35 back-yard ideas behind the House (30 realistic, 5 for fun), none roofed over the tub, O to step through them, a card and a hint — see D-184, D-190, D-197, D-198
     │   ├── mockup_kit.gd          # the mockups' building blocks: hot tubs on decks, fire tables, pavilions, counters, the Traeger, saunas, seating — see D-184, D-190
     │   ├── hot_tub_soak.gd        # get into a back-yard hot tub: underwear, a seat facing west, L lights, J jets, K sky scenes, steam — see D-190, D-191
@@ -165,7 +165,7 @@ farm-sim/
     │   └── weather.gd             # Clear / Rain / Snow: camera-following particles, roof/tree occlusion, overcast sky, cycled with R — see D-95
     ├── tests/                    # headless test scripts (extends SceneTree), excluded from export — see CONTRIBUTING.md
     │   ├── test_map_math.gd       # unit tests for map_math.gd
-    │   ├── test_weather_tour.gd   # the tour's flow, and each stop's quoted clearance against every tree and building in main.tscn (D-208)
+    │   ├── test_weather_tour.gd   # the tour's flow, and each stop's quoted clearance against every tree and building in main.tscn (D-209)
     │   ├── test_paddock_gates.gd  # loads main.tscn, checks the three paddock gates meet their fence posts (D-206)
     │   ├── test_map_scene.gd      # loads main.tscn, checks the map's collected data and M pause toggle
     │   ├── test_wall_layout.gd    # unit tests for wall_layout.gd
@@ -177,7 +177,6 @@ farm-sim/
     │   ├── test_garage_interior.gd # the garage's props, outlines, clear stairs and doorways, a walk the length of it — see D-201
     │   ├── test_house_front.gd    # the porch, the front windows and the garage's two roll-up doors; the player walks in the front door — see D-199
     │   ├── test_house_interior.gd # the House's rooms are built, the pantry door meets the garage, the player walks slider to front door and pantry to garage — see D-195
-    │   ├── test_backyard_mockups.gd # every back-yard idea meets the brief, stays in the yard, and the doors and sliders still let you out
     │   ├── test_hot_tub.gd        # getting into a hot tub: underwear, seat facing west, lights, jets, steam, and out onto the deck
     │   ├── test_sky_menu.gd       # start position / third person, constellation name labels, sky menu picks and pause
     │   ├── test_toast.gd          # toast queue, fade, de-duplication, works while paused — see D-142

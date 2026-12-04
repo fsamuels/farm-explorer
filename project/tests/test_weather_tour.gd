@@ -1,5 +1,5 @@
 extends SceneTree
-## Tests for the weather station tour and its station model (D-208). Run headless
+## Tests for the weather station tour and its station model (D-209). Run headless
 ## from project/ (after the editor has imported assets once):
 ##   godot --headless -s res://tests/test_weather_tour.gd
 ##

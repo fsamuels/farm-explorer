@@ -21,7 +21,7 @@ holding Ctrl is a super sprint and the map (M) also teleports you to named trans
 a floating fountain plays in the pond where the ditch comes in, with five spray patterns and lamps in nine colours and six light patterns, run from a Fountain section in the sky menu (G), D-202,
 trees ring the pond where the drone imagery shows them: a dozen big Pacific willows, a crowded wall of tall single-stalk willows round most of the banks, Russian olives along the east arm, and a conifer, a tree in fall colour and a dead snag in the west lobe, D-203/D-204, and a Rainier cherry in fruit stands south of the barn, D-205,
 three swinging gates open the paddocks' west fence, D-206,
-a weather station tour (V, or the Things to Do card) puts a Davis/Ambient-style station at each of the five best places on the farm for one, best first, takes you to each in turn on a 20 s timer and says why, with ← → to step, ↓ to pause and V to end, D-208,
+a weather station tour (V, or the Things to Do card) puts a Davis/Ambient-style station at each of the five best places on the farm for one, best first, takes you to each in turn on a 20 s timer and says why, with ← → to step, ↓ to pause and V to end, D-209,
 and the irrigation ditch can be burned — 1 takes out a propane torch, hold the left mouse button to burn, with a wind-driven fire, tall dry grass and the "Burn the Ditch" quest, D-156,
 the real parcel boundary and (approximate) building footprints, and a ground
 plane textured with public NAIP aerial imagery as a stand-in for the real
