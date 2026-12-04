@@ -1,5 +1,5 @@
 extends CanvasLayer
-## The weather station tour (D-206): the five best places on the farm for a
+## The weather station tour (D-208): the five best places on the farm for a
 ## home weather station (a Davis or Ambient one), best first. Press V (or use
 ## the button on the Things to Do card) and the tour puts a station at the
 ## first spot, sets you down a few metres away looking at it, and shows why the
@@ -40,7 +40,7 @@ const STOPS := [
 		"points": [
 			"Open lawn north of the pond, 50 m east of the House: a short, clear radio path to a console on the House's Wi-Fi.",
 			"Everything tall is at least 2.7 times its height away. That's short of the 4 times rule, but it's the most open ground near the House.",
-			"What holds it back: the dark willow at the pond's east end (9 m tall, 24 m away) and the 18 m willows in the House's yard, 50 m west. A taller wind mast helps.",
+			"What holds it back: the 18 m willows in the House's yard, 50 m west, and the willows at the pond's east end, about 30 m south-east. A taller wind mast helps.",
 			"Close enough for either brand: an Ambient WS-2902 or a Davis Vantage Vue.",
 		]},
 	{"name": "West Pasture", "verdict": "The best air within reach", "at": Vector2(-115, -45), "view_from": 70.0, "clear": 5.2,

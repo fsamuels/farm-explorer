@@ -95,7 +95,7 @@ var go_buttons := {}
 var icons := {}
 var fill_button: Button
 var reset_button: Button
-## Starts the weather station tour (weather_tour.gd, D-206).
+## Starts the weather station tour (weather_tour.gd, D-208).
 var tour_button: Button
 var _confirming_reset := false
 
@@ -346,7 +346,7 @@ func start_over() -> void:
 	_notice.text = "Fresh start! The ditch has grown back and the weir is shut."
 	refresh()
 
-## Close the card and start the weather station tour (D-206). Not while
+## Close the card and start the weather station tour (D-208). Not while
 ## driving: the tour would leave the vehicle behind.
 func start_weather_tour() -> bool:
 	var tour := get_tree().get_first_node_in_group("weather_tour")

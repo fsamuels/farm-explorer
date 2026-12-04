@@ -139,6 +139,19 @@ func _run() -> void:
 	_check(maxf(stalk_leaves.size.x, stalk_leaves.size.z) < 5.0, "a stalk's crown is narrow (%.1f m)" % maxf(stalk_leaves.size.x, stalk_leaves.size.z))
 	_check(stalk_leaves.position.y < 4.0, "its leaves come down its stem (%.1f m)" % stalk_leaves.position.y)
 
+	# The barn in sight from the House (D-207): nothing in the clearing, and no
+	# pond tree within 3 m of the line from the House to the Front Barn.
+	var house := Vector2(61.77, -31.3)
+	var barn := Vector2(143.5, 46.5)
+	var all_spots: Array[Vector2] = []
+	for s in spots:
+		all_spots.append(s[1])
+	all_spots.append_array(Array(stalks))
+	for p in all_spots:
+		_check(not PondTrees.in_clearing(p), "nothing grows in the clearing (%s)" % p)
+		_check(p.x <= PondTrees.EAST_EDGE_X, "%s stands back from the east driveway" % p)
+		_check(_seg_dist(p, house, barn) > 3.0, "%s is clear of the line from the House to the barn" % p)
+
 	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
 	for i in 10:
