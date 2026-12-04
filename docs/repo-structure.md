@@ -174,7 +174,6 @@ farm-sim/
     │   ├── test_garage_interior.gd # the garage's props, outlines, clear stairs and doorways, a walk the length of it — see D-201
     │   ├── test_house_front.gd    # the porch, the front windows and the garage's two roll-up doors; the player walks in the front door — see D-199
     │   ├── test_house_interior.gd # the House's rooms are built, the pantry door meets the garage, the player walks slider to front door and pantry to garage — see D-195
-    │   ├── test_backyard_mockups.gd # every back-yard idea meets the brief, stays in the yard, and the doors and sliders still let you out
     │   ├── test_hot_tub.gd        # getting into a hot tub: underwear, seat facing west, lights, jets, steam, and out onto the deck
     │   ├── test_sky_menu.gd       # start position / third person, constellation name labels, sky menu picks and pause
     │   ├── test_toast.gd          # toast queue, fade, de-duplication, works while paused — see D-142
