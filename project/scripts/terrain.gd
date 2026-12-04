@@ -20,6 +20,7 @@ extends StaticBody3D
 
 const TerrainMath := preload("res://scripts/terrain_math.gd")
 const WaterData := preload("res://scripts/water_data.gd")
+const SeasonScript := preload("res://scripts/season.gd")
 const TERRAIN_SHADER := preload("res://shaders/terrain.gdshader")
 
 ## Square tiles used to decide what is flat. Carved tiles are subdivided further.
@@ -70,6 +71,8 @@ func build() -> void:
 	if surface:
 		surface.mesh = mesh
 		surface.material_override = _make_material(base)
+		add_to_group("season_ground")
+		set_season_tint(SeasonScript.ground_tint)
 	var collider := get_node_or_null(collision_path) as CollisionShape3D
 	if collider:
 		collider.shape = shape
@@ -263,6 +266,13 @@ func _add_triangle(indices: PackedInt32Array, faces: PackedVector3Array, vertice
 	faces.append(vertices[a])
 	faces.append(vertices[b])
 	faces.append(vertices[c])
+
+## The season's colour on the farm's ground (the Season node calls this).
+func set_season_tint(tint: Color) -> void:
+	var surface := get_node_or_null(surface_path) as MeshInstance3D
+	var mat := surface.material_override as ShaderMaterial if surface else null
+	if mat:
+		mat.set_shader_parameter("season_tint", Vector3(tint.r, tint.g, tint.b))
 
 func _make_material(base: MeshInstance3D) -> ShaderMaterial:
 	var material := ShaderMaterial.new()

@@ -134,6 +134,7 @@ farm-sim/
     │   ├── russian_olives.gd      # the ~88 Russian olives along the farm's north side: thin in the west, an old-growth forest along the House, thick in the east — see D-194, D-199
     │   ├── pond_trees.gd          # the trees round the pond, from the drone imagery: a dozen big willows, a crowded wall of single-stalk willows, Russian olives, a few odd ones out — see D-203, D-204
     │   ├── rainier_cherry.gd      # a 15 ft Rainier cherry in fruit south of the barn — see D-205
+    │   ├── season.gd              # the four seasons (U, and the G menu): tints the leaves and ground, thins the leaves to bare, adds mist and lying snow, drops leaves or petals — see D-211
     │   ├── weather_tour.gd        # the weather station tour (V): five best spots for a home station, best first, auto-advancing with ← → ↓ V controls — see D-209
     │   ├── weather_station.gd     # the tour's Davis/Ambient-style station: mast, shield, rain gauge, solar panel, spinning cups and vane — see D-209
     │   ├── backyard_mockups.gd    # 35 back-yard ideas behind the House (30 realistic, 5 for fun), none roofed over the tub, O to step through them, a card and a hint — see D-184, D-190, D-197, D-198
@@ -166,6 +167,7 @@ farm-sim/
     │   └── weather.gd             # Clear / Rain / Snow: camera-following particles, roof/tree occlusion, overcast sky, cycled with R — see D-95
     ├── tests/                    # headless test scripts (extends SceneTree), excluded from export — see CONTRIBUTING.md
     │   ├── test_map_math.gd       # unit tests for map_math.gd
+    │   ├── test_season.gd         # the year's looks, the snow floor, and the seasons end to end in main.tscn (D-211)
     │   ├── test_weather_tour.gd   # the tour's flow, and each stop's quoted clearance against every tree and building in main.tscn (D-209)
     │   ├── test_paddock_gates.gd  # loads main.tscn, checks the three paddock gates meet their fence posts (D-206)
     │   ├── test_map_scene.gd      # loads main.tscn, checks the map's collected data and M pause toggle

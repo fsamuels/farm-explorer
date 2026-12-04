@@ -62,6 +62,7 @@
 [ext_resource type="Script" path="res://scripts/barn_interior.gd" id="59_barn_interior"]
 [ext_resource type="Script" path="res://scripts/barn_facade.gd" id="60_barn_facade"]
 [ext_resource type="Script" path="res://scripts/distant_terrain.gd" id="61_distant_terrain"]
+[ext_resource type="Script" path="res://scripts/season.gd" id="season_script"]
 [ext_resource type="Script" path="res://scripts/world_terrain.gd" id="world_terrain_script"]
 [ext_resource type="Script" path="res://scripts/terrain.gd" id="terrain_script"]
 [ext_resource type="Script" path="res://scripts/water_system.gd" id="water_system_script"]
@@ -629,6 +630,9 @@ script = ExtResource("56_weather")
 
 [node name="DistantTerrain" type="Node3D" parent="."]
 script = ExtResource("61_distant_terrain")
+
+[node name="Season" type="Node" parent="."]
+script = ExtResource("season_script")
 
 [node name="Ground" type="StaticBody3D" parent="." unique_id=1019721883]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.4, 0, -33.7)

@@ -7,6 +7,9 @@ render_mode cull_back, specular_disabled;
 
 uniform sampler2D naip : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 
+// The season's colour on the ground (the Season node).
+uniform vec3 season_tint = vec3(1.0);
+
 varying vec3 world_pos;
 
 float hash(vec2 p) {
@@ -29,6 +32,6 @@ void vertex() {
 void fragment() {
 	vec3 color = texture(naip, UV).rgb;
 	float detail = value_noise(world_pos.xz * 0.9) * 0.5 + value_noise(world_pos.xz * 3.1) * 0.3 + value_noise(world_pos.xz * 11.0) * 0.2;
-	ALBEDO = color * (0.8 + 0.4 * detail);
+	ALBEDO = color * (0.8 + 0.4 * detail) * season_tint;
 	ROUGHNESS = 0.95;
 }

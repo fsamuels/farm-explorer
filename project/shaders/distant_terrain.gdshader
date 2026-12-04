@@ -12,6 +12,8 @@ render_mode skip_vertex_transform, fog_disabled, cull_back, diffuse_lambert, spe
 
 // 0 = summer .. 1 = winter.
 uniform float snow : hint_range(0.0, 1.0) = 1.0;
+// Spring green or autumn gold on the summer colours (the Season node).
+uniform vec3 tint = vec3(1.0);
 
 varying float v_dist;
 varying float v_elev;
@@ -62,7 +64,7 @@ void fragment() {
 	// Winter snow line, lower on north faces, ragged facet to facet.
 	float snowy = smoothstep(560.0, 760.0, v_elev + north * 120.0 + (r - 0.5) * 180.0);
 
-	vec3 summer = mix(mix(summer_low, summer_grass, upland), forest, forested);
+	vec3 summer = mix(mix(summer_low, summer_grass, upland), forest, forested) * tint;
 	vec3 winter_open = mix(winter_low, snow_col, snowy);
 	vec3 winter = mix(winter_open, mix(forest, snow_col, 0.22), forested);
 	vec3 col = mix(summer, winter, snow);

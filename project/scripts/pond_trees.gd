@@ -24,6 +24,7 @@ const Willow := preload("res://scripts/willow.gd")
 const RussianOlive := preload("res://scripts/russian_olive.gd")
 const RussianOlives := preload("res://scripts/russian_olives.gd")
 const Birch := preload("res://scripts/birch.gd")
+const Season := preload("res://scripts/season.gd")
 const TerrainMath := preload("res://scripts/terrain_math.gd")
 
 const SEED := 2030
@@ -395,7 +396,9 @@ static func build_other(kind: String, seed: int, height: float) -> Node3D:
 			return conifer(seed, height)
 		"FallTree":
 			var birch := Birch.build(seed, height)
-			(birch.get_node("Leaves") as MeshInstance3D).material_override = _recoloured(Birch.leaf_material(), Birch.cluster_image(), FALL_ORANGE)
+			var fall := _recoloured(Birch.leaf_material(), Birch.cluster_image(), FALL_ORANGE)
+			Season.track_leaf_material(fall)
+			(birch.get_node("Leaves") as MeshInstance3D).material_override = fall
 			return birch
 		"Snag":
 			# A willow that has died: its limbs, no leaves.
@@ -410,6 +413,7 @@ static func build_other(kind: String, seed: int, height: float) -> Node3D:
 			var dark := Willow.build(seed, height, DROOP)
 			var m := Willow.leaf_material().duplicate() as StandardMaterial3D
 			m.albedo_color = Color(0.62, 0.72, 0.6)
+			Season.track_leaf_material(m)
 			(dark.get_node("Leaves") as MeshInstance3D).material_override = m
 			return dark
 	push_error("no tree kind %s" % kind)
@@ -494,5 +498,6 @@ static func _recoloured(base: StandardMaterial3D, img: Image, tint: Color) -> St
 				out.set_pixel(x, y, Color(tint.r * shade, tint.g * shade, tint.b * shade, c.a))
 	out.generate_mipmaps()
 	var m := base.duplicate() as StandardMaterial3D
+	m.albedo_color = Color.WHITE  # the copy may carry the season's tint
 	m.albedo_texture = ImageTexture.create_from_image(out)
 	return m

@@ -13,6 +13,7 @@ extends Node3D
 const WorldData := preload("res://scripts/world_data.gd")
 const WorldMath := preload("res://scripts/world_math.gd")
 const RoadMath := preload("res://scripts/road_math.gd")
+const SeasonScript := preload("res://scripts/season.gd")
 const GROUND_SHADER := preload("res://shaders/world_ground.gdshader")
 const ROAD_SHADER := preload("res://shaders/road.gdshader")
 const NAIP: Texture2D = preload("res://textures/world/naip_world.jpg")
@@ -37,12 +38,19 @@ func _ready() -> void:
 	_ground_material = ShaderMaterial.new()
 	_ground_material.shader = GROUND_SHADER
 	_ground_material.set_shader_parameter("naip", NAIP)
+	add_to_group("season_ground")
+	set_season_tint(SeasonScript.ground_tint)
 	_road_material = ShaderMaterial.new()
 	_road_material.shader = ROAD_SHADER
 	_add_map_imagery()
 	_add_edge_walls()
 	# Roads wanted before the first frame draws: whatever's around the origin.
 	update_around(Vector2.ZERO, true)
+
+## The season's colour on the world's ground (the Season node calls this).
+func set_season_tint(tint: Color) -> void:
+	if _ground_material:
+		_ground_material.set_shader_parameter("season_tint", Vector3(tint.r, tint.g, tint.b))
 
 func _process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()

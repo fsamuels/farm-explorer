@@ -6,6 +6,18 @@ const DATA := {
 	"entries": [
 		{
 			"bullets": [
+				"**Four seasons (U).** Press U to glide to the next season, or pick one in the sky menu (G). There is a Year button there too that lets the seasons turn by themselves, about a minute each.",
+				"**Ground and hills.** The grass greens up in spring, turns golden brown in autumn and goes cool and dull in winter. The distant hills follow, with snow on the mountains in winter.",
+				"**Leaves.** New pale green leaves in spring, gold, yellow and red in autumn, then bare branches in winter. Birches go gold, willows yellow and cherries red. Leaves drop out a few at a time as the year turns.",
+				"**Falling leaves.** Orange and gold leaves tumble down around you in autumn, and pale blossom petals in spring.",
+				"**Winter fog and snow.** Winter brings a mist over the farm and patchy snow that stays on the ground and roofs. Autumn mornings have a light haze.",
+				"**Summer is how it was.** The game starts in summer, looking just as before."
+			],
+			"summary": "Press U to move through spring, summer, autumn and winter: the ground, leaves, fog and snow change, and leaves drift down.",
+			"title": "December 3: Four seasons"
+		},
+		{
+			"bullets": [
 				"**A truer pond.** The pond's outline now follows the shoreline in the drone photos: a round bowl at the east end, a thin winding channel, and a big lobe in the middle. It is smaller than it was. The fountain, the willows and the ditch's pipe moved to match.",
 				"**A wall of willows.** Hundreds of tall, slim willows crowd the banks round most of the pond, one to four deep, just like in the drone photos. You can walk through them to the water.",
 				"**Big willows.** A dozen big, bushy Pacific willows stand among them, most of them in a tall row across the middle of the pond.",
@@ -455,14 +467,14 @@ const DATA := {
 		}
 	],
 	"stats": {
-		"code_lines": 26136,
-		"commits": 329,
-		"decisions": 210,
+		"code_lines": 26610,
+		"commits": 331,
+		"decisions": 211,
 		"models": 14,
 		"scenes": 26,
-		"scripts": 99,
-		"size_kb": 123949,
-		"test_lines": 7801,
+		"scripts": 100,
+		"size_kb": 123980,
+		"test_lines": 7945,
 		"textures": 49,
 		"vehicles": 3
 	}
