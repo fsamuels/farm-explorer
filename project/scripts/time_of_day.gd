@@ -623,7 +623,7 @@ func _apply_sky(p: Dictionary) -> void:
 	var lst := SkyMath.sidereal_degrees(_sky_days, sky_hour)
 	_sky_material.set_shader_parameter("sky_to_celestial", SkyMath.celestial_to_world(SkyMath.LATITUDE, lst).transposed())
 	# The sun by day, the moon at night: the scene's one directional light.
-	var body := body_look(p, _shown.get("stars", 0.0), overcast, fog_extra, smoke_level)
+	var body := body_look(p, _shown.get("stars", 0.0), overcast, fog_total(), smoke_level)
 	_sky_material.set_shader_parameter("body_dir", body.dir)
 	_sky_material.set_shader_parameter("body_color", body.color)
 	# With the moon off its disc goes too (the sun's is untouched: moon is 0 by day).

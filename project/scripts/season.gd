@@ -36,18 +36,19 @@ const LABELS := {"spring": "Spring", "summer": "Summer", "autumn": "Autumn", "wi
 ## `ground` the farm and world photos, `hills` the distant hills' summer colours.
 ## `fall` (0..1) is how far the leaves have turned, `fresh` how new and pale they
 ## are; `leaves` is the share of the leaves still on the trees. `fog` is extra fog
-## density (see TimeOfDay), `drift` how many leaves or petals are in the air
-## (0..1) and `petal` 1 if they are blossom rather than leaves. `snow` is the
+## density (see TimeOfDay); `petals` and `leaf_drift` are how much blossom and
+## how many leaves are in the air (0..1), kept apart so that blending two seasons
+## never drops autumn leaves in spring. `snow` is the
 ## snow that stays on the ground (0..1) and `hill_snow` the snow on the hills.
 const KEYFRAMES := {
 	"spring": {"ground": Color(0.88, 1.1, 0.85), "hills": Color(0.8, 1.15, 0.72), "fall": 0.0, "fresh": 1.0,
-		"leaves": 0.9, "fog": 0.0012, "drift": 0.3, "petal": 1.0, "snow": 0.0, "hill_snow": 0.0},
+		"leaves": 0.9, "fog": 0.0012, "petals": 0.3, "leaf_drift": 0.0, "snow": 0.0, "hill_snow": 0.0},
 	"summer": {"ground": Color(1, 1, 1), "hills": Color(1, 1, 1), "fall": 0.0, "fresh": 0.0,
-		"leaves": 1.0, "fog": 0.0, "drift": 0.0, "petal": 0.0, "snow": 0.0, "hill_snow": 0.0},
+		"leaves": 1.0, "fog": 0.0, "petals": 0.0, "leaf_drift": 0.0, "snow": 0.0, "hill_snow": 0.0},
 	"autumn": {"ground": Color(1.1, 0.93, 0.72), "hills": Color(1.1, 0.88, 0.66), "fall": 1.0, "fresh": 0.0,
-		"leaves": 0.8, "fog": 0.0025, "drift": 1.0, "petal": 0.0, "snow": 0.0, "hill_snow": 0.0},
+		"leaves": 0.8, "fog": 0.0025, "petals": 0.0, "leaf_drift": 1.0, "snow": 0.0, "hill_snow": 0.0},
 	"winter": {"ground": Color(0.9, 0.92, 0.96), "hills": Color(1, 1, 1), "fall": 1.0, "fresh": 0.0,
-		"leaves": 0.0, "fog": 0.007, "drift": 0.0, "petal": 0.0, "snow": 0.35, "hill_snow": 1.0},
+		"leaves": 0.0, "fog": 0.007, "petals": 0.0, "leaf_drift": 0.0, "snow": 0.35, "hill_snow": 1.0},
 }
 
 ## What a tree's green leaves become in autumn, by kind (multiplies the leaf
@@ -76,6 +77,9 @@ static var ground_tint := Color(1, 1, 1)
 ## but keep their own colour: [material, ...].
 static var _extra_leaf_materials: Array = []
 static var _look_now: Dictionary = {}
+## While the year turns, the look is pushed out only after it has moved this far
+## (a season is 1.0), not every frame.
+const RUNNING_STEP := 0.002
 
 @export var time_of_day_path: NodePath = ^"../TimeOfDay"
 @export var weather_path: NodePath = ^"../Weather"
@@ -98,6 +102,8 @@ var _brightness := 1.0
 var _started := false
 var _picked := false  # the hills follow the season only once one is picked
 var _look: Dictionary = {}
+var _applied_year := -1.0
+var _drift_petal := -1  # which colours the drift has: 1 petals, 0 leaves
 
 ## The look at `t` in the year (0..4, wrapping): the blend of the two keyframes
 ## either side of it.
@@ -119,6 +125,10 @@ static func year_of(season_name: String) -> float:
 ## The season nearest `t` in the year.
 static func season_at(t: float) -> String:
 	return SEASONS[int(round(fposmod(t, 4.0))) % 4]
+
+## What is in the air for `look`: how much (0..1) and whether it is petals.
+static func drift_of(look: Dictionary) -> Dictionary:
+	return {"amount": maxf(look.petals, look.leaf_drift), "petal": look.petals > look.leaf_drift}
 
 ## The season after `season_name`, winter wrapping to spring.
 static func next_season(season_name: String) -> String:
@@ -176,6 +186,11 @@ func _ready() -> void:
 	set_season(start_season, true)
 	_started = true
 
+func _exit_tree() -> void:
+	# The pond's odd trees go with the scene; don't keep dressing freed materials.
+	_extra_leaf_materials.clear()
+	_look_now = {}
+
 func _process(delta: float) -> void:
 	if running:
 		_set_year(year + 4.0 * delta / YEAR_SECONDS)
@@ -185,7 +200,7 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("cycle_season") and not get_tree().paused:
-		set_season(next_season(current))
+		cycle_season()
 		get_viewport().set_input_as_handled()
 
 ## Go to `season_name`: glide there, or jump with `instant`. Stops a running year.
@@ -226,13 +241,17 @@ func _stop_tween() -> void:
 func _set_year(t: float) -> void:
 	year = fposmod(t, 4.0)
 	current = season_at(year) if running or _tween == null else current
+	if running and _applied_year >= 0.0 and absf(year_delta(_applied_year, year)) < RUNNING_STEP:
+		return
+	_applied_year = year
 	_apply(look_at(year))
 
 ## Push a look out to the trees, ground, hills, fog, snow and the falling leaves.
 func _apply(look: Dictionary) -> void:
 	_look = look
-	for kind in leaf_materials():
-		dress(leaf_materials()[kind], leaf_tint(kind, look), look.leaves)
+	var mats := leaf_materials()
+	for kind in mats:
+		dress(mats[kind], leaf_tint(kind, look), look.leaves)
 	_look_now = look
 	for mat in _extra_leaf_materials:
 		dress(mat, mat.get_meta("season_base"), look.leaves)
@@ -330,16 +349,18 @@ static func leaf_shape_image() -> Image:
 
 ## Leaves or petals in the air: how many, and which colours.
 func _configure_drift(look: Dictionary) -> void:
-	var amount: float = look.drift
+	var d := drift_of(look)
+	var amount: float = d.amount
 	_drift.amount_ratio = clampf(amount, 0.02, 1.0)
 	var on := amount > 0.02
 	if on and not _drift.emitting:
 		_drift.restart()
 	_drift.emitting = on
-	var petal: bool = look.petal > 0.5
-	_drift_process.color_initial_ramp = _drift_ramps[1 if petal else 0]
-	(_drift.draw_pass_1 as QuadMesh).size = Vector2(0.09, 0.09) if petal else Vector2(0.14, 0.14)
-	_tint_drift()
+	var petal := 1 if d.petal else 0
+	if petal != _drift_petal:
+		_drift_petal = petal
+		_drift_process.color_initial_ramp = _drift_ramps[petal]
+		(_drift.draw_pass_1 as QuadMesh).size = Vector2(0.09, 0.09) if petal else Vector2(0.14, 0.14)
 
 func _tint_drift() -> void:
 	var mat := (_drift.draw_pass_1 as QuadMesh).material as StandardMaterial3D

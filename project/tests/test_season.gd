@@ -34,8 +34,16 @@ func _test_math() -> void:
 	_check(is_equal_approx(Season.look_at(5.0).leaves, summer.leaves), "the year wraps")
 	_check(is_equal_approx(Season.look_at(3.5).leaves, 0.45), "leaves go half way between autumn and bare")
 	_check(Season.look_at(3.0).fog > Season.look_at(2.0).fog and Season.look_at(2.0).fog > Season.look_at(1.0).fog, "fog thickens into winter")
-	_check(Season.look_at(2.0).drift > Season.look_at(1.0).drift and is_zero_approx(Season.look_at(3.0).drift), "leaves fall in autumn and not in winter")
-	_check(Season.look_at(0.0).petal > 0.5 and Season.look_at(2.0).petal < 0.5, "spring drops petals, autumn leaves")
+	_check(Season.drift_of(Season.look_at(2.0)).amount > Season.drift_of(Season.look_at(1.0)).amount and is_zero_approx(Season.drift_of(Season.look_at(3.0)).amount), "leaves fall in autumn and not in winter")
+	_check(Season.drift_of(Season.look_at(0.0)).petal and not Season.drift_of(Season.look_at(2.0)).petal, "spring drops petals, autumn leaves")
+	# Between seasons it is never autumn leaves outside summer-to-winter.
+	for k in 40:
+		var t := 3.0 + k * 0.05  # winter, through spring, to summer
+		var d := Season.drift_of(Season.look_at(t))
+		_check(d.amount <= 0.02 or d.petal, "only petals in the air at year %.2f" % t)
+	for k in 20:
+		var t := 1.0 + k * 0.1  # summer to autumn to winter
+		_check(not Season.drift_of(Season.look_at(t)).petal or Season.drift_of(Season.look_at(t)).amount <= 0.02, "no petals at year %.1f" % t)
 	_check(Season.look_at(3.0).snow > 0.0 and is_zero_approx(Season.look_at(1.0).snow), "snow lies in winter only")
 	_check(Season.look_at(2.0).ground.r > Season.look_at(2.0).ground.b, "autumn ground is warm")
 	_check(Season.next_season("winter") == "spring" and Season.next_season("spring") == "summer", "seasons step on and wrap")
@@ -65,6 +73,12 @@ func _test_snow_floor() -> void:
 	var melting := Weather.surface_step(0.0, 0.8, "clear", 10.0, 0.35)
 	_check(melting.y < 0.8 and melting.y >= 0.35, "deeper snow still melts down to the floor")
 	_check(is_equal_approx(Weather.surface_step(0.0, 0.5, "clear", 10.0).y, 0.5 - 0.0017 * 10.0), "no floor: melts as before")
+	var gone := Weather.lower_floor(0.0, 0.35, 0.35, 0.0)
+	_check(is_zero_approx(gone.y) and is_equal_approx(gone.x, 0.35), "the floor's snow goes with it, as meltwater")
+	var kept := Weather.lower_floor(0.0, 0.6, 0.35, 0.0)
+	_check(is_equal_approx(kept.y, 0.25), "snow that fell on top stays to melt at its own pace")
+	_check(is_equal_approx(Weather.lower_floor(0.0, 0.35, 0.35, 0.2).y, 0.2), "a lower floor keeps its own share")
+	_check(is_equal_approx(Weather.lower_floor(0.0, 0.1, 0.35, 0.0).y, 0.0), "thin snow never goes negative")
 
 func _test_scene() -> void:
 	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
@@ -105,10 +119,15 @@ func _test_scene() -> void:
 
 	season.set_season("spring", true)
 	_check(birch.albedo_color.a > 0.5 and birch.albedo_color.g > birch.albedo_color.r, "spring brings the leaves back, fresh green")
-	_check(season._drift.emitting and season._look.petal > 0.5, "spring drops blossom")
+	_check(season._drift.emitting and Season.drift_of(season._look).petal, "spring drops blossom")
 	season.set_season("summer", true)
 	_check(is_equal_approx(birch.albedo_color.a, 1.0) and birch.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR, "summer is back to normal")
 	_check(is_zero_approx(tod.season_fog) and is_zero_approx(weather.snow_floor) and not season._drift.emitting, "and fog, snow and leaves are gone")
+	season.set_season("winter", true)
+	for i in 1200:
+		weather._process(1.0 / 60.0)
+	season.set_season("summer", true)
+	_check(weather.surface_snow < 0.01, "winter's lying snow is gone as soon as it is summer (%.2f left)" % weather.surface_snow)
 
 	# The year runs by itself and the U key steps through it.
 	season.run_year(true)
@@ -124,8 +143,8 @@ func _test_scene() -> void:
 	var menu: Node = main.get_node("SkyMenu")
 	menu.choose_season("autumn")
 	_check(season.current == "autumn" and menu._season_buttons["autumn"].button_pressed, "the sky menu picks autumn")
-	menu.toggle_season()
-	_check(season.current == "winter", "the menu steps on to winter")
+	menu.choose_season("winter")
+	_check(season.current == "winter" and not menu._season_buttons["autumn"].button_pressed, "the menu moves on to winter")
 	menu.toggle_year()
 	_check(season.running and menu._year_button.button_pressed and menu._year_button.text.contains("turning"), "the menu starts the year")
 	main.queue_free()

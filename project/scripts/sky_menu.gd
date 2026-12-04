@@ -221,11 +221,6 @@ func choose_season(season_name: String) -> void:
 		_terrain.set_season("winter" if season_name == "winter" else "summer")
 	refresh()
 
-## Step to the next season.
-func toggle_season() -> void:
-	if _season:
-		choose_season(Season.next_season(_season.current))
-
 ## Let the year turn by itself, or stop it where it is.
 func toggle_year() -> void:
 	if _season:
