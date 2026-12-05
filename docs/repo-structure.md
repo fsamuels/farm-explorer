@@ -133,7 +133,7 @@ farm-sim/
     │   ├── russian_olive.gd       # an older Russian olive grown in code from a seed (crooked stems, wide crown, silvery leaves) — see D-194
     │   ├── russian_olives.gd      # the ~88 Russian olives along the farm's north side: thin in the west, an old-growth forest along the House, thick in the east — see D-194, D-199
     │   ├── pond_trees.gd          # the trees round the pond, from the drone imagery: a dozen big willows, a crowded wall of single-stalk willows, Russian olives, a few odd ones out — see D-203, D-204
-    │   ├── fruit_bins.gd          # two off-white fruit picking bins, each with a 5 ft post and a hanging black hay bag — see D-212
+    │   ├── fruit_bins.gd          # two off-white fruit picking bins, each with a 5 ft post and a black hay bag leaning on it — see D-212/D-213
     │   ├── rainier_cherry.gd      # a 15 ft Rainier cherry in fruit south of the barn — see D-205
     │   ├── season.gd              # the four seasons (U, and the G menu): tints the leaves and ground, thins the leaves to bare, adds mist and lying snow, drops leaves or petals — see D-211
     │   ├── weather_tour.gd        # the weather station tour (V): five best spots for a home station, best first, auto-advancing with ← → ↓ V controls — see D-209

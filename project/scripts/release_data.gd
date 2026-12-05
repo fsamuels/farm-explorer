@@ -6,8 +6,8 @@ const DATA := {
 	"entries": [
 		{
 			"bullets": [
-				"**Two picking bins.** Big square plastic bins, the kind used for apples, sit side by side facing north-west, the second just north of the first.",
-				"**Hay bags.** Each has a 5 ft post beside it with a black bag holding a full 90 lb bale, hung over the bin and tied to its far inside wall."
+				"**Two picking bins.** Big square plastic bins, the kind used for apples, stand exactly where the drone photo shows them, each turned to match.",
+				"**Hay bags.** Each has a 5 ft post beside it. A black bag holding a full 90 lb bale leans against the top of the post at about 45 degrees, reaching down into the bin, and is strapped to the bin's far inside wall."
 			],
 			"summary": "Two off-white fruit picking bins, the big square kind used for apples, each with a 5 ft post and a black hay bag.",
 			"title": "December 4: Fruit picking bins"
@@ -475,14 +475,14 @@ const DATA := {
 		}
 	],
 	"stats": {
-		"code_lines": 26808,
-		"commits": 334,
-		"decisions": 212,
+		"code_lines": 26831,
+		"commits": 333,
+		"decisions": 213,
 		"models": 14,
 		"scenes": 26,
 		"scripts": 101,
-		"size_kb": 123995,
-		"test_lines": 8050,
+		"size_kb": 123997,
+		"test_lines": 8065,
 		"textures": 49,
 		"vehicles": 3
 	}
