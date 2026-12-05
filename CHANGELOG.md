@@ -12,8 +12,8 @@ fails if the two disagree.
 
 ## December 4: Fruit picking bins
 > Two off-white fruit picking bins, the big square kind used for apples, each with a 5 ft post and a black hay bag.
-- **Two picking bins.** Big square plastic bins, the kind used for apples, sit side by side facing north-west, the second just north of the first.
-- **Hay bags.** Each has a 5 ft post beside it with a black bag holding a full 90 lb bale, hung over the bin and tied to its far inside wall.
+- **Two picking bins.** Big square plastic bins, the kind used for apples, stand exactly where the drone photo shows them, each turned to match.
+- **Hay bags.** Each has a 5 ft post beside it. A black bag holding a full 90 lb bale leans against the top of the post at about 45 degrees, reaching down into the bin, and is strapped to the bin's far inside wall.
 
 ## December 3: Four seasons
 > Press U to move through spring, summer, autumn and winter: the ground, leaves, fog and snow change, and leaves drift down.

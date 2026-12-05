@@ -24,24 +24,39 @@ func _run() -> void:
 	_check(bins.get_child_count() == 2, "there are two bins")
 	var a := bins.get_child(0) as Node3D
 	var b := bins.get_child(1) as Node3D
-	_check(Vector2(a.position.x, a.position.z).is_equal_approx(Vector2(-2.5, -41.5)), "the first bin is at -2.5, -41.5")
-	_check(is_equal_approx(b.position.x, a.position.x) and b.position.z < a.position.z, "the second bin is just north of the first")
-	_check(a.position.z - b.position.z < 3.0, "the second bin is close by (%.1f m)" % (a.position.z - b.position.z))
-	# Facing: the front (local -Z) points to compass bearing 313.
-	var front := -a.global_transform.basis.z
-	var bearing := fposmod(rad_to_deg(atan2(front.x, -front.z)), 360.0)
-	_check(absf(bearing - 313.0) < 0.5, "the bins face 313 degrees (%.1f)" % bearing)
-	_check(is_equal_approx(a.rotation.y, b.rotation.y), "both bins face the same way")
+	# Fitted to the drone photo's bin footprints (D-213).
+	_check(Vector2(a.position.x, a.position.z).distance_to(Vector2(-2.30, -41.30)) < 0.05, "the first bin is on its footprint at -2.30, -41.30")
+	_check(Vector2(b.position.x, b.position.z).distance_to(Vector2(-0.96, -46.17)) < 0.05, "the second bin is on its footprint at -0.96, -46.17")
+	_check(b.position.z < a.position.z, "the second bin is north of the first")
+	_check(FruitBins.BIN_SIDE > 1.04 and FruitBins.BIN_SIDE < 1.15, "the bins are the photo's size (%.2f m)" % FruitBins.BIN_SIDE)
+	# Facing: the far wall (local -Z) points to each bin's fitted bearing.
+	for pair in [[a, 296.5], [b, 259.5]]:
+		var front := -(pair[0] as Node3D).global_transform.basis.z
+		var bearing := fposmod(rad_to_deg(atan2(front.x, -front.z)), 360.0)
+		_check(absf(bearing - pair[1]) < 0.5, "%s faces %.1f degrees (%.1f)" % [pair[0].name, pair[1], bearing])
+	# The bag leans about 45 degrees, its top against the post's top and its
+	# bottom over the bin, strapped to the far inside wall.
+	var axis := FruitBins.bag_axis()
+	var lean := rad_to_deg(acos(axis.dot(Vector3.UP)))
+	_check(absf(lean - 45.0) < 5.0, "the bag leans about 45 degrees (%.1f)" % lean)
+	_check(axis.z > 0.0, "the bag leans toward the post")
+	var top := FruitBins.bag_top()
+	var post := FruitBins.post_position()
+	_check(absf(top.y - FruitBins.POST_HEIGHT) < 0.15, "the bag's top is at the post's top (%.2f m)" % top.y)
+	var back := top.z + FruitBins.BAG_SIZE.z * 0.5 / cos(deg_to_rad(FruitBins.BAG_LEAN))
+	_check(absf(back - (post.z - FruitBins.POST_SIDE * 0.5)) < 0.01, "the bag's back rests on the post")
+	var bottom := FruitBins.bag_bottom()
+	var half := FruitBins.BIN_SIDE * 0.5
+	_check(absf(bottom.z) < half and bottom.y > FruitBins.SKID, "the bag's bottom is over the bin (%.2f, %.2f)" % [bottom.z, bottom.y])
+	var anchor := FruitBins.strap_anchor()
+	_check(anchor.z < 0.0 and absf(anchor.z + half - FruitBins.WALL) < 0.001, "the strap ties to the far inside wall")
+	_check(post.z > half, "the post stands outside the back wall")
 	for bin in [a, b]:
 		var box := _aabb(bin)
-		_check(absf(box.size.y - FruitBins.POST_HEIGHT) < 0.02, "the tallest thing is the 5 ft post (%.3f m)" % box.size.y)
-		# In the bin's own frame the bin is square and the post stands beside it.
+		_check(box.end.y - bin.position.y < FruitBins.POST_HEIGHT + 0.12, "nothing stands much above the 5 ft post (%.3f m)" % (box.end.y - bin.position.y))
 		var local := _local_aabb(bin)
-		_check(local.size.z >= FruitBins.BIN_SIDE - 0.01 and local.size.z < FruitBins.BIN_SIDE + 0.1, "the bin is square, %.2f m a side" % local.size.z)
-		var bag_c := FruitBins.bag_center()
-		_check(bag_c.x < 0.0 and bag_c.x - FruitBins.BAG_SIZE.x * 0.5 > -FruitBins.BIN_SIDE * 0.5, "the bag hangs inside the bin's far wall")
-		_check(bag_c.x < FruitBins.post_position().x - FruitBins.BIN_SIDE * 0.5, "the bag is on the far side from the post")
-		_check(bag_c.y + FruitBins.BAG_SIZE.y * 0.5 < FruitBins.POST_HEIGHT, "the bag hangs below the post's top")
+		_check(local.size.x >= FruitBins.BIN_SIDE - 0.01 and local.size.x < FruitBins.BIN_SIDE + 0.1, "the bin is square, %.2f m a side" % local.size.x)
+		_check(bin.get_node_or_null("HayBag") != null, "the bin has its hay bag")
 		_check(bin.get_child_count() > 10, "the bin has its parts")
 		var ground := FruitBins.ground_under(Vector2(bin.position.x, bin.position.z), bin.rotation.y)
 		_check(is_equal_approx(bin.position.y, ground), "the bin sits on the ground")
