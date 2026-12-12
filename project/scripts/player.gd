@@ -27,6 +27,7 @@ const DriveHud := preload("res://scripts/drive_hud.gd")
 const SwimMath := preload("res://scripts/swim_math.gd")
 const SwimPose := preload("res://scripts/swim_pose.gd")
 const GamepadMath := preload("res://scripts/gamepad_math.gd")
+const CaptureMath := preload("res://scripts/capture_math.gd")
 
 ## Mouse-wheel camera distance (D-91). Scrolling back from first person drops
 ## into third person at the closest distance; scrolling forward past it returns
@@ -248,6 +249,18 @@ func _interact_target() -> Node:
 				return found
 	interact_ray.force_raycast_update()
 	return _interactable_at(interact_ray)
+
+## What the crosshair is on out to `reach` metres (capture mode's object
+## notes, D-217): the active view's interact ray, cast from its camera much
+## further, with the same layers (doors on layer 8 count) and skipping the
+## player and the car they sit in. intersect_ray's result, or {} for nothing.
+func crosshair_hit(reach: float) -> Dictionary:
+	var ray := tp_interact_ray if third_person else interact_ray
+	var cam := tp_camera if third_person else camera
+	var exclude: Array[RID] = [get_rid()]
+	if vehicle is CollisionObject3D:
+		exclude.append((vehicle as CollisionObject3D).get_rid())
+	return CaptureMath.ray_hit(get_world_3d().direct_space_state, cam.global_position, -cam.global_basis.z, reach, ray.collision_mask, exclude)
 
 func _interactable_at(ray: RayCast3D) -> Node:
 	return _interactable_of(ray.get_collider()) if ray.is_colliding() else null
