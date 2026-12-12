@@ -32,6 +32,8 @@ pulls the latest `sdlc` version (applied on the next restart or `/reload-plugins
   godot --headless -s res://tests/test_time_of_day.gd
   godot --headless -s res://tests/test_weather.gd
   godot --headless -s res://tests/test_night_sky.gd
+  godot --headless -s res://tests/test_night_lights.gd
+  godot --headless -s res://tests/test_compass_strip.gd
   godot --headless -s res://tests/test_wall_layout.gd
   godot --headless -s res://tests/test_shop.gd
   godot --headless -s res://tests/test_bunker.gd

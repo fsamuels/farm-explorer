@@ -98,6 +98,7 @@ func _test_scene() -> void:
 		await process_frame
 	var tod = main.get_node("TimeOfDay")
 	_check(tod.clock_running and tod.current == "day" and absf(tod.hour - 13.0) < 0.1, "the game starts with the clock running at Day: %s %s" % [tod.current, tod.hour])
+	tod.set_moon_full(true)  # the night checks expect a full, high moon; phases are tested in test_sky_menu.gd (D-214)
 	tod.set_preset("day", true)  # pin the plain Day look: the running clock drifts the hour
 	var sun: DirectionalLight3D = main.get_node("DirectionalLight3D")
 	var env: Environment = main.get_node("WorldEnvironment").environment

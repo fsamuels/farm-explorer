@@ -21,12 +21,22 @@ uniform float aurora_strength = 0.0;
 uniform float aurora_time = 0.0;
 // The sun by day and the moon by night (D-120): one disc where the scene's
 // light comes from. `body_glow` is the halo size (big in smoke, near the
-// horizon) and `body_moon` 0..1 turns it into a pale, mottled moon.
+// horizon) and `body_moon` 0..1 is how far the light has become the moon's,
+// which fades this sun disc out (the moon is drawn from its own uniforms).
 uniform vec3 body_dir = vec3(0.0, 1.0, 0.0);
 uniform vec3 body_color = vec3(1.0, 0.95, 0.85);
 uniform float body_strength = 0.0;
 uniform float body_glow = 0.25;
 uniform float body_moon = 0.0;
+// The moon (D-214) is drawn on its own, where it really is, whether or not it
+// is the scene's light: a crescent shows in the evening twilight and a pale
+// moon by day. `moon_strength` 0 hides it (set, down, cloud). Its phase comes
+// from the direction of the sun, which lights one side of the moon's ball,
+// and `moon_illum`, how much of its face is lit (0 new .. 1 full).
+uniform vec3 moon_dir = vec3(0.0, -1.0, 0.0);
+uniform float moon_strength = 0.0;
+uniform vec3 moon_sun_dir = vec3(0.0, -1.0, 0.0);
+uniform float moon_illum = 1.0;
 // Planets: unit vectors in the same celestial frame as the stars, colour in
 // rgb and brightness in alpha.
 uniform vec3 planet_dir[4];
@@ -119,26 +129,46 @@ vec3 aurora(vec3 d, float t) {
 	return col * a * mix(0.5, 0.85, pink);
 }
 
-// The sun or moon: a disc with a soft halo. The moon is a little smaller and
-// mottled with dark patches.
-vec3 sky_body(vec3 d) {
+// The sun: a disc with a soft halo where the scene's light comes from. By
+// night that light is the moon's (`body_moon` 1), which moon_body() draws.
+vec3 sun_body(vec3 d) {
 	float c = dot(d, body_dir);
-	if (c < 0.9) {
+	if (c < 0.9 || body_moon > 0.3) {
 		return vec3(0.0);
 	}
 	float ang = acos(clamp(c, -1.0, 1.0));
-	float r = mix(0.034, 0.028, body_moon);
+	float r = 0.034;
 	float disc = 1.0 - smoothstep(r * 0.9, r, ang);
 	float h = 0.10 + 0.25 * body_glow;
-	float halo = exp(-(ang * ang) / (h * h)) * (0.25 + 0.5 * body_glow) * (1.0 - 0.9 * body_moon) * smoothstep(0.9, 0.97, c);
-	vec3 t1 = normalize(cross(body_dir, abs(body_dir.y) > 0.95 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0)));
-	vec3 t2 = cross(body_dir, t1);
+	float halo = exp(-(ang * ang) / (h * h)) * (0.25 + 0.5 * body_glow) * smoothstep(0.9, 0.97, c);
+	// Gone early in the dusk-to-night blend, where the light's direction sits
+	// part-way between the set sun and the moon and is neither.
+	return (body_color * 1.6 * disc + body_color * halo) * body_strength * (1.0 - smoothstep(0.0, 0.3, body_moon));
+}
+
+// The moon: a smaller, mottled disc where only the side of its ball facing the
+// sun is lit (a crescent, a half or a gibbous moon), with a faint earthshine on
+// the rest, and a small glow that shrinks with how much of it is lit.
+vec3 moon_body(vec3 d) {
+	float c = dot(d, moon_dir);
+	if (c < 0.95 || moon_strength < 0.001) {
+		return vec3(0.0);
+	}
+	float ang = acos(clamp(c, -1.0, 1.0));
+	float r = 0.028;
+	float disc = 1.0 - smoothstep(r * 0.9, r, ang);
+	float halo = exp(-(ang * ang) / (0.012)) * 0.12 * moon_illum;
+	vec3 t1 = normalize(cross(moon_dir, abs(moon_dir.y) > 0.95 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0)));
+	vec3 t2 = cross(moon_dir, t1);
 	vec2 uv = vec2(dot(d, t1), dot(d, t2)) / r;
 	float mottle = 0.7 + 0.5 * fbm(vec3(uv * 2.5, 1.7));
-	vec3 sun_disc = body_color * 1.6;
-	vec3 moon_disc = body_color * mottle * 0.85;
-	vec3 disc_col = mix(sun_disc, moon_disc, body_moon);
-	return (disc_col * disc + body_color * halo) * body_strength;
+	// A point on the moon's near side, as a ball: its outward normal faces the
+	// viewer (-moon_dir) at the centre. Lit where that normal meets the sun.
+	float rr = min(dot(uv, uv), 1.0);
+	vec3 normal = uv.x * t1 + uv.y * t2 - sqrt(1.0 - rr) * moon_dir;
+	float lit = smoothstep(-0.04, 0.04, dot(normal, normalize(moon_sun_dir)));
+	vec3 tint = vec3(0.86, 0.9, 1.0);
+	return (tint * mottle * 0.85 * mix(0.04, 1.0, lit) * disc + tint * halo) * moon_strength;
 }
 
 // Each planet is a small bright point with a faint halo, brightest for Venus.
@@ -232,6 +262,6 @@ void sky() {
 	if (train_time >= 0.0) {
 		col += starlink_train(EYEDIR, train_time) * smoothstep(0.2, 0.6, star_strength);
 	}
-	col += sky_body(EYEDIR);
+	col += sun_body(EYEDIR) + moon_body(EYEDIR);
 	COLOR = col;
 }

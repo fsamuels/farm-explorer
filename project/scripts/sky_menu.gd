@@ -9,6 +9,7 @@ const TimeOfDay := preload("res://scripts/time_of_day.gd")
 const Weather := preload("res://scripts/weather.gd")
 const FountainMath := preload("res://scripts/fountain_math.gd")
 const Season := preload("res://scripts/season.gd")
+const SkyMath := preload("res://scripts/sky_math.gd")
 
 const FONT_SIZE := 22
 const KEY_COLOR := Color(1.0, 0.86, 0.55)
@@ -201,10 +202,25 @@ func toggle_names() -> void:
 		_tod.set_show_constellations(not _tod.show_constellations)
 	refresh()
 
+## Step the moon through today's phase, held full, and off (D-214).
 func toggle_moon() -> void:
 	if _tod:
-		_tod.set_moon_enabled(not _tod.moon_enabled)
+		if not _tod.moon_enabled:
+			_tod.set_moon_full(false)
+			_tod.set_moon_enabled(true)
+		elif not _tod.moon_full:
+			_tod.set_moon_full(true)
+		else:
+			_tod.set_moon_enabled(false)
 	refresh()
+
+## The Moon button's second line: today's phase by name, "always full" or "never".
+static func moon_text(enabled: bool, full: bool, phase: float) -> String:
+	if not enabled:
+		return "never"
+	if full:
+		return "always full"
+	return SkyMath.moon_phase_name(phase).to_lower()
 
 ## Step the shooting stars through off, some and shower.
 func cycle_meteors() -> void:
@@ -273,7 +289,7 @@ func refresh() -> void:
 		_names_button.set_pressed_no_signal(_tod.show_constellations)
 		_names_button.text = "Constellations\n" + ("lines + names" if _tod.show_constellations else "off")
 		_moon_button.set_pressed_no_signal(_tod.moon_enabled)
-		_moon_button.text = "Moon\n" + ("rises and sets" if _tod.moon_enabled else "never")
+		_moon_button.text = "Moon\n" + moon_text(_tod.moon_enabled, _tod.moon_full, _tod.moon_phase())
 		var level: String = TimeOfDay.METEOR_LEVELS[_tod.meteor_level][0]
 		_meteor_button.set_pressed_no_signal(_tod.meteor_level > 0)
 		_meteor_button.text = "Shooting stars\n" + level

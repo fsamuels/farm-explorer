@@ -6,6 +6,18 @@ const DATA := {
 	"entries": [
 		{
 			"bullets": [
+				"**Moon phases.** The moon now has tonight's real phase: a thin crescent low in the west after sunset, a half moon high at dusk, a full moon rising as the sun sets. It rises about 50 minutes later each day, and a pale moon can hang in the daytime sky.",
+				"**Darker nights at new moon.** A crescent gives less light than a full moon and washes out fewer stars, so the Milky Way shows best around the new moon.",
+				"**Moon button.** In the sky menu (G) the Moon button now steps through tonight's phase, always full and no moon.",
+				"**Windows glow.** As it gets dark, the House's and the Shop's windows glow warm yellow.",
+				"**Porch lights.** Lanterns by the doors of the House and Sally's House, and barn lights over the garage, Shop and Back Barn doors, come on at dusk and go off at sunrise. They come on in a dark storm too.",
+				"**Compass strip.** A heading bar across the top of the screen shows north, south, east and west and the exact bearing you face, walking or driving."
+			],
+			"summary": "The moon shows its real phase, windows glow and porch lights come on at night, and a compass at the top shows which way you face.",
+			"title": "December 12: Moon phases, lights at night and a compass"
+		},
+		{
+			"bullets": [
 				"**Two picking bins.** Big square plastic bins, the kind used for apples, stand exactly where the drone photo shows them, each turned to match.",
 				"**Hay bags.** Each has a 5 ft post beside it. A black bag holding a full 90 lb bale leans against the top of the post at about 45 degrees, reaching down into the bin, and is strapped to the bin's far inside wall."
 			],
@@ -475,14 +487,14 @@ const DATA := {
 		}
 	],
 	"stats": {
-		"code_lines": 26831,
-		"commits": 333,
-		"decisions": 213,
+		"code_lines": 27371,
+		"commits": 335,
+		"decisions": 216,
 		"models": 14,
 		"scenes": 26,
-		"scripts": 101,
-		"size_kb": 123997,
-		"test_lines": 8065,
+		"scripts": 104,
+		"size_kb": 124036,
+		"test_lines": 8366,
 		"textures": 49,
 		"vehicles": 3
 	}

@@ -236,6 +236,7 @@ func _test_scene() -> void:
 	if cam:
 		_check(rain.global_position.distance_to(cam.global_position + Vector3(0, Weather.RAIN_HEIGHT, 0)) < 0.01, "rain follows the camera")
 
+	tod.set_moon_full(true)  # a full, high moon, whatever today's phase (D-214)
 	tod.set_preset("night", true)
 	_check(tod.current == "night" and is_equal_approx(sun.light_energy, 0.3 * 0.25), "time of day still applies under rain: %s" % sun.light_energy)
 	var mat: StandardMaterial3D = rain.draw_pass_1.surface_get_material(0)
