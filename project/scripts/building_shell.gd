@@ -61,6 +61,11 @@ extends Node3D
 ## and one with `"leaf": false` is a bare opening with no door in it (the
 ## garage's side of the House's pantry door, D-195).
 ##
+## Night lights (D-215): a door entry with `"lamp": "sconce"` gets a lantern on
+## the wall to the right of it (seen from outside), and `"lamp": "barn"` a
+## gooseneck light over it (porch_lamp.gd). Windows' glass glows warm at night.
+## Both follow NightLights (night_lights.gd) through the `night_lit` group.
+##
 ## `paint` (D-195) colours stretches of the inside walls: each entry is a
 ## Dictionary of wall, `from` and `to` (along the wall's axis in this frame,
 ## metres from the footprint centre) and `color`. A thin coat goes on the
@@ -73,6 +78,13 @@ const WallLayout := preload("res://scripts/wall_layout.gd")
 const DoorScript := preload("res://scripts/shop_door.gd")
 const Corrugated := preload("res://scripts/corrugated.gd")
 const Siding := preload("res://scripts/siding.gd")
+const PorchLamp := preload("res://scripts/porch_lamp.gd")
+const NightLights := preload("res://scripts/night_lights.gd")
+## A sconce's centre: this far past the door's edge, at this height.
+const SCONCE_GAP := 0.28
+const SCONCE_Y := 1.85
+## A barn light's mount sits this far above the door's head.
+const BARN_LAMP_ABOVE := 0.3
 
 const WALL_T := 0.15
 const SKIN_T := 0.03
@@ -121,6 +133,7 @@ var _liner: StandardMaterial3D
 var _skin: StandardMaterial3D
 var _floor: StandardMaterial3D
 var _lights: Array[OmniLight3D] = []
+var _window_glass: Array[StandardMaterial3D] = []
 var _paints := {}
 
 ## Where a door's centre sits along a wall's axis (local x or z, from the
@@ -264,6 +277,8 @@ func _build() -> void:
 			_add_door(d, c, w, h)
 		if sill > 0.0:
 			_add_sill_ramp(d.wall, c, w + 0.04, sill)
+		if String(d.get("lamp", "")) != "":
+			_add_lamp(d, c, w, h)
 	for win: Dictionary in windows:
 		if open_walls.has(win.wall):
 			continue
@@ -279,6 +294,43 @@ func _build() -> void:
 	if ceiling:
 		_build_ceiling()
 	_build_lights()
+	if not _window_glass.is_empty():
+		add_to_group("night_lit")
+
+## Where a door's lamp goes, in this frame: a sconce beside the door on its
+## right seen from outside, a barn light centred over it; both on the outside
+## face of the wall. Returns [position, yaw in degrees] (the lamp's -Z out).
+static func lamp_spot(wall: String, c: float, w: float, h: float, style: String, half_span: float) -> Array:
+	var spec: Dictionary = WALLS[wall]
+	var out: Vector3 = spec.out
+	var along := c
+	var y := h + BARN_LAMP_ABOVE
+	if style == "sconce":
+		along = c + float(spec.sign) * (w / 2.0 + SCONCE_GAP)
+		y = minf(SCONCE_Y, h - 0.2)
+	var pos := Vector3(along, y, out.z * half_span) if spec.along_x else Vector3(out.x * half_span, y, along)
+	# The lamp's local -Z points out of the wall.
+	var yaw := rad_to_deg(atan2(-out.x, -out.z))
+	return [pos, yaw]
+
+func _add_lamp(d: Dictionary, c: float, w: float, h: float) -> void:
+	var style := String(d.lamp)
+	var spec: Dictionary = WALLS[d.wall]
+	# Just proud of the skin (and of a photo plane, which sits 2 cm out).
+	var half_span: float = (depth if spec.along_x else width) / 2.0 + 0.03
+	var spot := lamp_spot(d.wall, c, w, h, style, half_span)
+	var lamp := PorchLamp.new()
+	lamp.name = "Lamp_%s_%d" % [d.wall, get_child_count()]
+	lamp.style = PorchLamp.Style.BARN if style == "barn" else PorchLamp.Style.SCONCE
+	lamp.position = spot[0]
+	lamp.rotation_degrees.y = spot[1]
+	add_child(lamp)
+
+## Windows glow warm at night (D-215): NightLights calls this.
+func set_night_level(v: float) -> void:
+	for m in _window_glass:
+		m.emission_energy_multiplier = NightLights.window_glow(v)
+		m.albedo_color.a = lerpf(0.65, 0.92, clampf(v, 0.0, 1.0))
 
 ## One wall's inside liner (and, when asked, an outside skin), cut around the
 ## openings.
@@ -440,6 +492,10 @@ func _add_window(win: Dictionary, c: float) -> void:
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glass.metallic = 0.5
 	glass.roughness = 0.05
+	glass.emission_enabled = true
+	glass.emission = PorchLamp.WARM
+	glass.emission_energy_multiplier = 0.0
+	_window_glass.append(glass)
 	var size := Vector3(w, y1 - y0, 0.02) if spec.along_x else Vector3(0.02, y1 - y0, w)
 	_add_box(_wall_point(wall, c, WALL_T / 2.0, (y0 + y1) / 2.0), size, glass, true)
 

@@ -13,6 +13,8 @@ extends Node3D
 const WallLayout := preload("res://scripts/wall_layout.gd")
 const Corrugated := preload("res://scripts/corrugated.gd")
 const DoorScript := preload("res://scripts/shop_door.gd")
+const PorchLamp := preload("res://scripts/porch_lamp.gd")
+const NightLights := preload("res://scripts/night_lights.gd")
 
 const WALL_T := 0.15
 const SKIN_T := 0.03
@@ -116,6 +118,11 @@ func _make_materials() -> void:
 	_glass_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_glass_material.roughness = 0.05
 	_glass_material.metallic = 0.1
+	# The windows glow warm at night (D-215, set_night_level()).
+	_glass_material.emission_enabled = true
+	_glass_material.emission = PorchLamp.WARM
+	_glass_material.emission_energy_multiplier = 0.0
+	add_to_group("night_lit")
 
 func _build() -> void:
 	var half_w := width / 2.0
@@ -148,6 +155,7 @@ func _build() -> void:
 	_build_floor_and_pad(garage_c)
 	_build_ceiling()
 	_build_lights()
+	_build_lamps(main_c, garage_c, barn_south)
 
 	# East door: hinge on the north edge, leaf runs south, swings inward (-X).
 	_add_door(Vector3(half_w - WALL_T / 2.0, 0, main_c - MAIN_DOOR_W / 2.0 - 0.02), -90.0, {
@@ -164,6 +172,32 @@ func _build() -> void:
 		kind = DoorScript.Kind.SLIDE, width = BARN_LEAF_W, height = BARN_LEAF_H,
 		thickness = 0.06, offset_z = -0.06 / 2.0 - 0.01, slide = leaf_north + half_d,
 		label = "barn door", ribbed = true, color = Color(0.9, 0.93, 1.0), swing_time = 1.2})
+
+## Outside lights (D-215): a lantern south of the main door, and gooseneck
+## lights over the garage door and the barn door. Each lamp's -Z faces out.
+func _build_lamps(main_c: float, garage_c: float, barn_south: float) -> void:
+	var half_w := width / 2.0
+	var half_d := depth / 2.0
+	_add_lamp("Lamp_MainDoor", PorchLamp.Style.SCONCE,
+			Vector3(half_w + 0.03, 1.85, main_c + MAIN_DOOR_W / 2.0 + 0.28), -90.0)
+	_add_lamp("Lamp_GarageDoor", PorchLamp.Style.BARN,
+			Vector3(garage_c, minf(GARAGE_H + 0.3, height - 0.2), half_d + 0.03), 180.0)
+	_add_lamp("Lamp_BarnDoor", PorchLamp.Style.BARN,
+			Vector3(-half_w - 0.08, minf(BARN_LEAF_H + 0.25, height - 0.2), barn_south - 0.1 - BARN_OPEN_W / 2.0), 90.0)
+
+func _add_lamp(lamp_name: String, style: int, pos: Vector3, yaw: float) -> void:
+	var lamp := PorchLamp.new()
+	lamp.name = lamp_name
+	lamp.style = style
+	lamp.position = pos
+	lamp.rotation_degrees.y = yaw
+	add_child(lamp)
+
+## Windows glow warm at night (D-215): NightLights calls this.
+func set_night_level(v: float) -> void:
+	if _glass_material:
+		_glass_material.emission_energy_multiplier = NightLights.window_glow(v)
+		_glass_material.albedo_color.a = lerpf(0.3, 0.85, clampf(v, 0.0, 1.0))
 
 func _add_door(pos: Vector3, yaw_deg: float, props: Dictionary) -> void:
 	var door := DoorScript.new()

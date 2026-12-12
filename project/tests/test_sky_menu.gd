@@ -9,6 +9,7 @@ const Weather := preload("res://scripts/weather.gd")
 const TimeOfDay := preload("res://scripts/time_of_day.gd")
 const FountainMath := preload("res://scripts/fountain_math.gd")
 const ControlsOverlay := preload("res://scripts/controls_overlay.gd")
+const SkyMenu := preload("res://scripts/sky_menu.gd")
 
 var _failures := 0
 
@@ -61,6 +62,17 @@ func _test_moon() -> void:
 	_check(dir.distance_to(high) < 0.01, "the night light comes from where the moon is: %s vs %s" % [dir, high])
 	_check(TimeOfDay.moon_glare(1.0, 0.5, true) > 0.4 and is_zero_approx(TimeOfDay.moon_glare(1.0, 0.5, false)), "a high moon washes out stars, off it does not")
 	_check(is_zero_approx(TimeOfDay.moon_glare(1.0, 13.0, true)) and is_zero_approx(TimeOfDay.moon_glare(0.0, 0.5, true)), "no glare while down or by day")
+	# Phases (D-214): a first-quarter moon is highest at 18:30, half lit, and
+	# gives half the light and glare of a full one; a new moon gives none.
+	var quarter := TimeOfDay.moon_direction(18.5, 0.25)
+	_check(quarter.y > 0.6 and absf(quarter.x) < 0.01, "a first quarter is due south at 18:30: %s" % quarter)
+	_check(TimeOfDay.moon_direction(0.5, 0.25).x < -0.9, "and sets in the west around half past midnight")
+	var q_lit := TimeOfDay.moon_adjust(night, 1.0, 18.5, true, 0.25)
+	_check(is_equal_approx(q_lit.sun_energy, lit.sun_energy * 0.5), "a half-lit moon gives half the light: %s" % q_lit.sun_energy)
+	_check(is_equal_approx(TimeOfDay.moon_glare(1.0, 18.5, true, 0.25), TimeOfDay.moon_glare(1.0, 0.5, true) * 0.5), "and half the glare")
+	_check(is_zero_approx(TimeOfDay.moon_adjust(night, 1.0, 12.5, true, 0.0).sun_energy), "a new moon gives no light even when up")
+	_check(TimeOfDay.sun_direction(12.5).y > 0.6 and TimeOfDay.sun_direction(18.5).x < -0.9, "the sun's path: high at 12:30, setting in the west at 18:30")
+	_check(SkyMenu.moon_text(false, false, 0.5) == "never" and SkyMenu.moon_text(true, true, 0.1) == "always full" and SkyMenu.moon_text(true, false, 0.25) == "first quarter", "Moon button wording")
 
 func _test_overlay_keys() -> void:
 	var move := InputEventKey.new()
@@ -242,11 +254,18 @@ func _test_scene() -> void:
 	var mat: ShaderMaterial = tod._sky_material
 	var star_before: float = mat.get_shader_parameter("star_strength")
 	_check(menu._names_button.text.begins_with("Constellations") and menu._moon_button.text.begins_with("Moon") and menu._meteor_button.text.begins_with("Shooting stars"), "the night sky buttons all have labels")
+	# The Moon button steps today's phase -> always full -> never -> today's phase (D-214).
+	_check(tod.moon_enabled and not tod.moon_full, "the moon starts on today's phase")
+	_check(menu._moon_button.text.ends_with(SkyMath.moon_phase_name(tod.moon_phase()).to_lower()), "the Moon button names today's phase: %s" % menu._moon_button.text)
+	menu.toggle_moon()
+	_check(tod.moon_full and is_equal_approx(tod.moon_phase(), 0.5) and menu._moon_button.text.ends_with("always full"), "then holds it full")
+	star_before = mat.get_shader_parameter("star_strength")
 	menu.toggle_moon()
 	_check(menu._moon_button.text.ends_with("never"), "the Moon button says when it is off")
 	_check(not tod.moon_enabled and mat.get_shader_parameter("star_strength") > star_before - 0.0001, "the menu turns the moon off")
 	_check(is_zero_approx(mat.get_shader_parameter("body_strength")), "no moon disc with the moon off")
 	menu.toggle_moon()
+	_check(tod.moon_enabled and not tod.moon_full, "and back to today's phase")
 	menu.cycle_meteors()
 	_check(tod.meteor_level == 2 and mat.get_shader_parameter("meteor_period") < 5.0, "a shooting star shower is more frequent")
 	menu.cycle_meteors()

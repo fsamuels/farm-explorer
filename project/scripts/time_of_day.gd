@@ -20,9 +20,12 @@ extends Node
 ## stars sit where they really are over Lowden for today's date and the clock
 ## hour, so they turn with the running clock; N toggles the constellation lines.
 ##
-## The moon (D-123) is a full moon that rises in the east and sets in the west
-## on the clock (`moon_direction()`), lights the night from where it hangs, and
-## washes out the fainter stars while it is high. It can be turned off for good
+## The moon (D-123) rises in the east and sets in the west on the clock
+## (`moon_direction()`), lights the night from where it hangs, and washes out
+## the fainter stars while it is high. Since D-214 it shows today's real phase
+## (`moon_phase`): a crescent rises soon after the sun and sets in the evening,
+## a full moon rises at sunset, and its light and glare follow how much of it is
+## lit. It can be held full (`set_moon_full()`) or turned off for good
 ## (`set_moon_enabled()`), leaving dark nights. Shooting stars have a rate
 ## (`set_meteor_level()`: off, some, shower), and typing "starlink" in the sky
 ## menu sends a train of satellites across a dark sky (`start_starlink()`).
@@ -128,7 +131,10 @@ const ORDER := ["day", "sunset", "dusk", "night", "dawn", "sunrise"]
 
 ## The full moon crosses due south at this clock hour, so it rises about six
 ## hours earlier (18:30, as the sun sets) and sets six hours later (06:30).
+## Other phases cross earlier or later (SkyMath.moon_transit_hour()).
 const MOON_TRANSIT_HOUR := 0.5
+## The phase of a full moon (SkyMath.moon_phase()).
+const FULL_MOON := 0.5
 ## How much of the star light a high moon washes out (0..1).
 const MOON_GLARE := 0.5
 ## Shooting stars: seconds between possible streaks for each level; 0 is off.
@@ -163,6 +169,8 @@ const CLOCK_STEP_HOURS := 0.5
 @export var show_constellations := true
 ## The moon: on (rises and sets) or off for good.
 @export var moon_enabled := true
+## Hold the moon full every night instead of showing today's phase.
+@export var moon_full := false
 ## Index into METEOR_LEVELS: off, some (the default) or a shower.
 @export var meteor_level := 1
 
@@ -196,6 +204,8 @@ var sky_hour := 13.0
 var _sky_material: ShaderMaterial
 ## Days from J2000 noon to noon today: which stars are up depends on the date.
 var _sky_days := 0.0
+## Today's phase of the moon (0 new .. 0.5 full), from the system date.
+var _date_moon_phase := FULL_MOON
 var _shown: Dictionary = {}
 var _tween: Tween
 var _toast: Label
@@ -407,6 +417,16 @@ func set_moon_enabled(on: bool) -> void:
 	if not _shown.is_empty():
 		_apply(_shown)
 
+## Hold the moon full (true) or show today's phase (false).
+func set_moon_full(on: bool) -> void:
+	moon_full = on
+	if not _shown.is_empty():
+		_apply(_shown)
+
+## The phase the moon is drawn with: today's, or full if held full.
+func moon_phase() -> float:
+	return FULL_MOON if moon_full else _date_moon_phase
+
 ## Pick how many shooting stars: an index into METEOR_LEVELS.
 func set_meteor_level(level: int) -> void:
 	meteor_level = clampi(level, 0, METEOR_LEVELS.size() - 1)
@@ -419,7 +439,7 @@ func starlink_visible() -> bool:
 	if _shown.is_empty():
 		return false
 	# The same star level the sky shader gets, with a high moon's glare taken off.
-	var visible_stars: float = shown().stars * (1.0 - moon_glare(_shown.get("stars", 0.0), sky_hour, moon_enabled))
+	var visible_stars: float = shown().stars * (1.0 - moon_glare(_shown.get("stars", 0.0), sky_hour, moon_enabled, moon_phase()))
 	return visible_stars >= STARLINK_MIN_STARS
 
 ## Send a Starlink train across the sky. Returns false (and does nothing) when
@@ -435,37 +455,47 @@ func start_starlink() -> bool:
 func is_starlink_running() -> bool:
 	return _train_time >= 0.0
 
-## The direction (unit, +x east, +y up, -z north) of the full moon at clock hour
-## `h`, as the sun's opposite number at an equinox: due east on the horizon at
+## The direction (unit, +x east, +y up, -z north) of the moon at clock hour
+## `h` and phase `phase`, kept on the celestial equator as at an equinox. Full
+## (the default) it is the sun's opposite number: due east on the horizon at
 ## 18:30, due south and highest at 00:30, due west on the horizon at 06:30.
-static func moon_direction(h: float) -> Vector3:
-	var hour_angle := deg_to_rad((fposmod(h, 24.0) - MOON_TRANSIT_HOUR) * 15.0)
+## Each phase shifts that by its transit hour (a first quarter is highest at
+## 18:30, a new moon rides with the sun).
+static func moon_direction(h: float, phase := FULL_MOON) -> Vector3:
+	var hour_angle := deg_to_rad((fposmod(h, 24.0) - SkyMath.moon_transit_hour(phase)) * 15.0)
 	var lat := deg_to_rad(SkyMath.LATITUDE)
 	return Vector3(-sin(hour_angle), cos(lat) * cos(hour_angle), sin(lat) * cos(hour_angle))
 
+## The direction of the sun at clock hour `h`, on the same equinox path as
+## moon_direction() (it is the new moon's): the side of the moon it lights.
+static func sun_direction(h: float) -> Vector3:
+	return moon_direction(h, 0.0)
+
 ## `p` with the night light turned into the moon's: the scene's one directional
 ## light blends from the preset's sun to the moon (where it hangs at clock hour
-## `h`, as the preset gets dark: `base_stars` is its star level), and goes out
-## while the moon is below the horizon or turned off. By day it changes nothing.
-static func moon_adjust(p: Dictionary, base_stars: float, h: float, enabled: bool) -> Dictionary:
+## `h` and phase `phase`, as the preset gets dark: `base_stars` is its star
+## level), as bright as the moon is lit, and goes out while the moon is below
+## the horizon or turned off. By day it changes nothing.
+static func moon_adjust(p: Dictionary, base_stars: float, h: float, enabled: bool, phase := FULL_MOON) -> Dictionary:
 	var out := p.duplicate()
 	var m := smoothstep(0.3, 0.8, base_stars)
 	if m <= 0.0:
 		return out
-	var dir := moon_direction(h)
-	var up := smoothstep(-0.05, 0.12, dir.y) if enabled else 0.0
+	var dir := moon_direction(h, phase)
+	var up := smoothstep(-0.05, 0.12, dir.y) * SkyMath.moon_illumination(phase) if enabled else 0.0
 	var moon_rotation := Basis.looking_at(-dir, Vector3.UP).get_euler() * (180.0 / PI)
 	out.sun_rotation = slerp_rotation(p.sun_rotation, moon_rotation, m)
 	out.sun_energy = lerpf(p.sun_energy, p.sun_energy * up, m)
 	return out
 
 ## How much of the stars' light the moon washes out at clock hour `h` (0..MOON_GLARE):
-## nothing when it is off, below the horizon or the sky is not dark, most when high.
-static func moon_glare(base_stars: float, h: float, enabled: bool) -> float:
+## nothing when it is off, below the horizon or the sky is not dark, most when
+## high and full; a thin crescent hardly any.
+static func moon_glare(base_stars: float, h: float, enabled: bool, phase := FULL_MOON) -> float:
 	if not enabled:
 		return 0.0
-	var alt := moon_direction(h).y
-	return MOON_GLARE * smoothstep(0.3, 0.8, base_stars) * smoothstep(0.0, 0.5, alt)
+	var alt := moon_direction(h, phase).y
+	return MOON_GLARE * smoothstep(0.3, 0.8, base_stars) * smoothstep(0.0, 0.5, alt) * SkyMath.moon_illumination(phase)
 
 ## Start or stop the running clock. Starting continues from the hour set by the
 ## last preset picked; stopping holds whatever the clock reached.
@@ -562,7 +592,7 @@ func shown() -> Dictionary:
 func _apply(preset: Dictionary) -> void:
 	_shown = preset
 	var p := overcast_preset(preset, overcast, fog_total(), flash, aurora_level, smoke_level)
-	p = moon_adjust(p, preset.get("stars", 0.0), sky_hour, moon_enabled)
+	p = moon_adjust(p, preset.get("stars", 0.0), sky_hour, moon_enabled, moon_phase())
 	var sun := get_node_or_null(sun_path) as DirectionalLight3D
 	if sun:
 		sun.rotation_degrees = p.sun_rotation
@@ -586,11 +616,12 @@ func _apply(preset: Dictionary) -> void:
 ## environment in place of its flat background colour. Skipped without an
 ## environment (a test scene, say).
 func _build_sky() -> void:
+	var date := Time.get_date_dict_from_system()
+	_sky_days = SkyMath.days_since_j2000(date.year, date.month, date.day)
+	_date_moon_phase = SkyMath.moon_phase(_sky_days)
 	var world := get_node_or_null(environment_path) as WorldEnvironment
 	if not world or not world.environment:
 		return
-	var date := Time.get_date_dict_from_system()
-	_sky_days = SkyMath.days_since_j2000(date.year, date.month, date.day)
 	var w := maxi(star_map_width, 64)
 	_sky_material = ShaderMaterial.new()
 	_sky_material.shader = SKY_SHADER
@@ -615,7 +646,7 @@ func _apply_sky(p: Dictionary) -> void:
 	if not _sky_material:
 		return
 	_sky_material.set_shader_parameter("sky_color", p.sky_color)
-	var glare := moon_glare(_shown.get("stars", 0.0), sky_hour, moon_enabled)
+	var glare := moon_glare(_shown.get("stars", 0.0), sky_hour, moon_enabled, moon_phase())
 	_sky_material.set_shader_parameter("star_strength", p.stars * (1.0 - glare))
 	_sky_material.set_shader_parameter("aurora_strength", p.aurora)
 	_aurora_shown = p.aurora
@@ -630,6 +661,13 @@ func _apply_sky(p: Dictionary) -> void:
 	_sky_material.set_shader_parameter("body_strength", body.strength * (1.0 if moon_enabled else 1.0 - body.moon))
 	_sky_material.set_shader_parameter("body_glow", body.glow)
 	_sky_material.set_shader_parameter("body_moon", body.moon)
+	# The moon is drawn where it really is (D-214), lit on the side facing the
+	# sun; how much shows is its phase.
+	var moon_dir := moon_direction(sky_hour, moon_phase())
+	_sky_material.set_shader_parameter("moon_dir", moon_dir)
+	_sky_material.set_shader_parameter("moon_strength", moon_disc_strength(moon_dir, _shown.get("stars", 0.0), overcast, fog_total(), smoke_level, moon_enabled))
+	_sky_material.set_shader_parameter("moon_sun_dir", sun_direction(sky_hour))
+	_sky_material.set_shader_parameter("moon_illum", SkyMath.moon_illumination(moon_phase()))
 	# Shooting stars only streak across a dark, clear sky.
 	var period: float = METEOR_LEVELS[meteor_level][1]
 	_meteor_shown = smoothstep(0.7, 1.0, p.stars) if period > 0.0 else 0.0
@@ -655,6 +693,18 @@ static func body_look(p: Dictionary, base_stars: float, cloud: float, fog: float
 	var glow := 0.25 + 0.6 * smoke + 0.3 * (1.0 - clampf(dir.y * 3.0, 0.0, 1.0))
 	return {"dir": dir, "color": color, "strength": strength, "glow": clampf(glow, 0.0, 1.0), "moon": moon}
 
+## How strongly the moon's disc is drawn (0..1) when it hangs at `dir`: none
+## when turned off or below the horizon, hidden by cloud and fog like the sun,
+## and pale by day (a third as bright) growing to full as the sky darkens
+## (`base_stars`, the preset's star level before weather).
+static func moon_disc_strength(dir: Vector3, base_stars: float, cloud: float, fog: float, smoke: float, enabled: bool) -> float:
+	if not enabled:
+		return 0.0
+	var s := smoothstep(-0.03, 0.06, dir.y) * pow(1.0 - clampf(cloud, 0.0, 1.0), 2.0)
+	s *= 1.0 - clampf(fog / 0.02, 0.0, 1.0)
+	s *= 1.0 - 0.35 * smoke
+	return s * lerpf(0.35, 1.0, smoothstep(0.0, 0.8, base_stars))
+
 ## The planets' unit vectors in celestial axes (for the shader's `planet_dir`).
 static func planet_directions(days: float) -> PackedVector3Array:
 	var out := PackedVector3Array()
@@ -677,7 +727,7 @@ func _build_toast() -> void:
 	_toast = Label.new()
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_toast.offset_top = 40
+	_toast.offset_top = 64  # below the compass strip (D-216)
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast.add_theme_font_size_override("font_size", 40)

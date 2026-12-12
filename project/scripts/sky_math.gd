@@ -161,3 +161,31 @@ static func planet_vector(index: int, days: float) -> Vector3:
 static func sun_vector(days: float) -> Vector3:
 	var d := days + 1.5
 	return _ecliptic_to_equatorial(_sun_ecliptic(d), d).normalized()
+
+## --- Moon phase (D-214) ---------------------------------------------------
+## Mean length of a lunar month (new moon to new moon), in days.
+const SYNODIC_MONTH := 29.530588853
+## A known new moon, 2000-01-06 18:14 UTC, in days from J2000 noon.
+const NEW_MOON_EPOCH := 5.2597
+
+## Where the moon is in its month on day `days` after J2000 noon, 0..1:
+## 0 new, 0.25 first quarter, 0.5 full, 0.75 last quarter. A mean phase, good
+## to about half a day, which is plenty for how the moon looks.
+static func moon_phase(days: float) -> float:
+	return fposmod((days - NEW_MOON_EPOCH) / SYNODIC_MONTH, 1.0)
+
+## How much of the moon's face is lit (0 new .. 1 full) at phase `phase`.
+static func moon_illumination(phase: float) -> float:
+	return (1.0 - cos(TAU * phase)) / 2.0
+
+## A plain name for phase `phase`, as a calendar would give it.
+static func moon_phase_name(phase: float) -> String:
+	const NAMES := ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous",
+			"Full moon", "Waning gibbous", "Last quarter", "Waning crescent"]
+	return NAMES[roundi(fposmod(phase, 1.0) * 8.0) % 8]
+
+## Clock hour the moon crosses due south at phase `phase`: with the sun at
+## 12:30 when new and twelve hours later, at 00:30, when full. It runs about
+## 49 minutes later each day.
+static func moon_transit_hour(phase: float) -> float:
+	return fposmod(12.5 + 24.0 * phase, 24.0)

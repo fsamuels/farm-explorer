@@ -26,6 +26,8 @@ func _run() -> void:
 	_test_sky_math()
 	_test_planets()
 	_test_bodies()
+	_test_moon_phase()
+	_test_moon_disc()
 	_test_star_look()
 	_test_data()
 	_test_bake()
@@ -67,6 +69,42 @@ func _test_bodies() -> void:
 	var sunset := TimeOfDay.body_look(TimeOfDay.PRESETS.sunset, 0.0, 0.0, 0.0, 0.0)
 	_check(sunset.dir.y < day.dir.y and sunset.glow > day.glow, "the sunset sun is low with a wider glow")
 	_check(TimeOfDay.planet_directions(0.0).size() == 4 and TimeOfDay.planet_colors()[0].a > TimeOfDay.planet_colors()[3].a, "Venus is brighter than Saturn")
+
+## Moon phases (D-214): a mean lunar month from a known new moon.
+func _test_moon_phase() -> void:
+	# Known phases: full moon 2024-01-25 17:54 UTC, new moon 2024-02-09 23:00 UTC,
+	# first quarter 2026-12-17 (about), full moon 2026-12-24 01:28 UTC.
+	var full := SkyMath.moon_phase(SkyMath.days_since_j2000(2024, 1, 25))
+	_check(absf(full - 0.5) < 0.03, "full moon on 2024-01-25: %s" % full)
+	var new_ := SkyMath.moon_phase(SkyMath.days_since_j2000(2024, 2, 10))
+	_check(new_ < 0.03 or new_ > 0.97, "new moon on 2024-02-10: %s" % new_)
+	var dec24 := SkyMath.moon_phase(SkyMath.days_since_j2000(2026, 12, 24))
+	_check(absf(dec24 - 0.5) < 0.03, "full moon on 2026-12-24: %s" % dec24)
+	_check(SkyMath.moon_phase_name(SkyMath.moon_phase(SkyMath.days_since_j2000(2026, 12, 17))) == "First quarter", "first quarter on 2026-12-17")
+	_check(is_zero_approx(SkyMath.moon_illumination(0.0)) and is_equal_approx(SkyMath.moon_illumination(0.5), 1.0), "new is dark, full is fully lit")
+	_check(is_equal_approx(SkyMath.moon_illumination(0.25), 0.5) and is_equal_approx(SkyMath.moon_illumination(0.75), 0.5), "quarters are half lit")
+	_check(SkyMath.moon_phase_name(0.0) == "New moon" and SkyMath.moon_phase_name(0.5) == "Full moon" and SkyMath.moon_phase_name(0.98) == "New moon", "phase names")
+	_check(SkyMath.moon_phase_name(0.1) == "Waxing crescent" and SkyMath.moon_phase_name(0.75) == "Last quarter", "more phase names")
+	_check(is_equal_approx(SkyMath.moon_transit_hour(0.5), 0.5) and is_equal_approx(SkyMath.moon_transit_hour(0.0), 12.5), "full moon highest at 00:30, new moon with the sun")
+	_check(is_equal_approx(SkyMath.moon_transit_hour(0.25), 18.5), "first quarter highest at 18:30")
+	# A day on, the moon crosses about 49 minutes later.
+	var later := SkyMath.moon_transit_hour(SkyMath.moon_phase(101.0)) - SkyMath.moon_transit_hour(SkyMath.moon_phase(100.0))
+	_check(absf(fposmod(later, 24.0) - 0.813) < 0.01, "about 49 minutes later each day: %s h" % later)
+
+## The moon's own disc (D-214): drawn while it is up, pale by day.
+func _test_moon_disc() -> void:
+	var up := Vector3(0, 0.7, 0.7).normalized()
+	var down := Vector3(0, -0.3, 0.95).normalized()
+	_check(is_equal_approx(TimeOfDay.moon_disc_strength(up, 1.0, 0.0, 0.0, 0.0, true), 1.0), "a high moon on a dark night is fully drawn")
+	var day := TimeOfDay.moon_disc_strength(up, 0.0, 0.0, 0.0, 0.0, true)
+	_check(day > 0.2 and day < 0.5, "a pale moon by day: %s" % day)
+	_check(is_zero_approx(TimeOfDay.moon_disc_strength(down, 1.0, 0.0, 0.0, 0.0, true)), "not while it is down")
+	_check(is_zero_approx(TimeOfDay.moon_disc_strength(up, 1.0, 0.0, 0.0, 0.0, false)), "not when turned off")
+	_check(is_zero_approx(TimeOfDay.moon_disc_strength(up, 1.0, 1.0, 0.0, 0.0, true)) and is_zero_approx(TimeOfDay.moon_disc_strength(up, 1.0, 0.0, 0.05, 0.0, true)), "not through cloud or fog")
+	# An evening crescent: up in the west at dusk, while the scene's light is still the sun's.
+	var crescent := TimeOfDay.moon_direction(20.0, 0.12)
+	_check(crescent.y > 0.1 and crescent.x < 0.0, "a young crescent hangs in the west at 20:00: %s" % crescent)
+	_check(TimeOfDay.moon_disc_strength(crescent, 0.45, 0.0, 0.0, 0.0, true) > 0.5, "and is drawn in the dusk sky")
 
 func _test_sky_math() -> void:
 	_check((load("res://scripts/sky_math.gd") as GDScript).can_instantiate(), "sky_math.gd compiles")
@@ -196,6 +234,7 @@ func _test_scene() -> void:
 	_check(env.fog_sky_affect == 0.0, "fog leaves the sky alone")
 	_check(is_zero_approx(mat.get_shader_parameter("star_strength")), "no stars by day")
 	_check(mat.get_shader_parameter("sky_color").is_equal_approx(Color(0.55, 0.75, 0.95)), "the day sky colour is passed to the shader")
+	tod.set_moon_full(true)  # the D-123 checks below assume a full moon; phases are tested in test_sky_menu.gd
 	tod.set_preset("night", true)
 	# The high full moon washes some of them out; with it off, the sky is fully dark.
 	var glare := TimeOfDay.moon_glare(1.0, tod.sky_hour, true)
@@ -221,10 +260,13 @@ func _test_scene() -> void:
 	tod.set_preset("night", true)
 	# The sun and moon disc, planets and shooting stars (D-120).
 	_check(mat.get_shader_parameter("body_moon") > 0.99 and mat.get_shader_parameter("body_strength") > 0.99, "a bright moon disc at night")
+	_check(mat.get_shader_parameter("moon_strength") > 0.99 and mat.get_shader_parameter("moon_dir").distance_to(TimeOfDay.moon_direction(tod.sky_hour, 0.5)) < 0.001, "the moon is drawn where it hangs (D-214)")
+	_check(is_equal_approx(mat.get_shader_parameter("moon_illum"), 1.0), "a full moon is fully lit")
 	_check(mat.get_shader_parameter("planet_dir").size() == 4 and mat.get_shader_parameter("planet_col").size() == 4, "four planets reach the shader")
 	_check(is_equal_approx(mat.get_shader_parameter("meteor_strength"), 1.0), "shooting stars on a dark clear sky")
 	tod.set_overcast(1.0)
 	_check(is_zero_approx(mat.get_shader_parameter("meteor_strength")) and is_zero_approx(mat.get_shader_parameter("body_strength")), "cloud hides the shooting stars and the moon")
+	_check(is_zero_approx(mat.get_shader_parameter("moon_strength")), "cloud hides the moon's own disc too")
 	tod.set_overcast(0.0)
 	tod.set_preset("day", true)
 	_check(is_zero_approx(mat.get_shader_parameter("body_moon")) and mat.get_shader_parameter("body_strength") > 0.99, "the sun disc by day")

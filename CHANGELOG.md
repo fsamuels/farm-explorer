@@ -10,6 +10,15 @@ players. Every release block is a `## Date: Title` heading, then a one-line
 regenerated `project/scripts/release_data.gd`; `tests/test_release_notes.gd`
 fails if the two disagree.
 
+## December 12: Moon phases, lights at night and a compass
+> The moon shows its real phase, windows glow and porch lights come on at night, and a compass at the top shows which way you face.
+- **Moon phases.** The moon now has tonight's real phase: a thin crescent low in the west after sunset, a half moon high at dusk, a full moon rising as the sun sets. It rises about 50 minutes later each day, and a pale moon can hang in the daytime sky.
+- **Darker nights at new moon.** A crescent gives less light than a full moon and washes out fewer stars, so the Milky Way shows best around the new moon.
+- **Moon button.** In the sky menu (G) the Moon button now steps through tonight's phase, always full and no moon.
+- **Windows glow.** As it gets dark, the House's and the Shop's windows glow warm yellow.
+- **Porch lights.** Lanterns by the doors of the House and Sally's House, and barn lights over the garage, Shop and Back Barn doors, come on at dusk and go off at sunrise. They come on in a dark storm too.
+- **Compass strip.** A heading bar across the top of the screen shows north, south, east and west and the exact bearing you face, walking or driving.
+
 ## December 4: Fruit picking bins
 > Two off-white fruit picking bins, the big square kind used for apples, each with a 5 ft post and a black hay bag.
 - **Two picking bins.** Big square plastic bins, the kind used for apples, stand exactly where the drone photo shows them, each turned to match.
