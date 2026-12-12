@@ -86,6 +86,7 @@
 [ext_resource type="Script" path="res://scripts/rainier_cherry.gd" id="rainier_cherry_script"]
 [ext_resource type="Script" path="res://scripts/house_interior.gd" id="107_house_interior"]
 [ext_resource type="Script" path="res://scripts/weather_tour.gd" id="weather_tour_script"]
+[ext_resource type="Script" path="res://scripts/capture_mode.gd" id="capture_mode_script"]
 
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 1
@@ -1598,6 +1599,9 @@ script = ExtResource("toast_script")
 
 [node name="CompassStrip" type="CanvasLayer" parent="."]
 script = ExtResource("compass_strip_script")
+
+[node name="CaptureMode" type="CanvasLayer" parent="."]
+script = ExtResource("capture_mode_script")
 
 [node name="HouseShell" type="Node3D" parent="Buildings"]
 script = ExtResource("58_building_shell")

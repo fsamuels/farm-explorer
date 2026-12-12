@@ -11,10 +11,13 @@ const DATA := {
 				"**Moon button.** In the sky menu (G) the Moon button now steps through tonight's phase, always full and no moon.",
 				"**Windows glow.** As it gets dark, the House's and the Shop's windows glow warm yellow.",
 				"**Porch lights.** Lanterns by the doors of the House and Sally's House, and barn lights over the garage, Shop and Back Barn doors, come on at dusk and go off at sunrise. They come on in a dark storm too.",
-				"**Compass strip.** A heading bar across the top of the screen shows north, south, east and west and the exact bearing you face, walking or driving."
+				"**Compass strip.** A heading bar across the top of the screen shows north, south, east and west and the exact bearing you face, walking or driving.",
+				"**Capture mode (X).** Walk the farm and mark what you'd like built or fixed: a spot and the way you face, a path you walk (Q drops each point, or one every few feet by itself), an area, or the thing under the crosshair. Type a note for each, and each gets a screenshot.",
+				"**Measured for you.** The panel shows each path's points and length in feet. Saving adds every leg's length and direction, the area inside, and where it is in words, like \"12 ft W of Back Barn NW corner\".",
+				"**Ready to paste.** Leaving capture mode saves it all in a folder on your computer and copies a write-up to the clipboard, ready to paste into a chat with an AI. 7 opens the folder."
 			],
-			"summary": "The moon shows its real phase, windows glow and porch lights come on at night, and a compass at the top shows which way you face.",
-			"title": "December 12: Moon phases, lights at night and a compass"
+			"summary": "Real moon phases, lights at night, a compass that shows which way you face, and capture mode (X) to mark what to build next.",
+			"title": "December 12: Moon phases, lights at night, a compass and capture mode"
 		},
 		{
 			"bullets": [
@@ -487,14 +490,14 @@ const DATA := {
 		}
 	],
 	"stats": {
-		"code_lines": 27371,
-		"commits": 335,
-		"decisions": 216,
+		"code_lines": 28325,
+		"commits": 50,
+		"decisions": 217,
 		"models": 14,
 		"scenes": 26,
-		"scripts": 104,
-		"size_kb": 124036,
-		"test_lines": 8366,
+		"scripts": 106,
+		"size_kb": 124096,
+		"test_lines": 8770,
 		"textures": 49,
 		"vehicles": 3
 	}

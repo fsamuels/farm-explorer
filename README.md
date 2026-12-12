@@ -25,11 +25,44 @@ a floating fountain plays in the pond's middle lobe, with five spray patterns an
 trees ring the pond where the drone imagery shows them: a dozen big Pacific willows, a crowded wall of tall single-stalk willows round most of the banks, Russian olives along the east arm, and a conifer, a tree in fall colour and a dead snag in the west lobe, D-203/D-204, and a Rainier cherry in fruit stands south of the barn, D-205,
 three swinging gates open the paddocks' west fence, D-206,
 a weather station tour (V, or the Things to Do card) puts a Davis/Ambient-style station at each of the five best places on the farm for one, best first, takes you to each in turn on a 20 s timer and says why, with ← → to step, ↓ to pause and V to end, D-209,
+X turns on capture mode for marking what to build or fix next (see below), D-217,
 and the irrigation ditch can be burned — 1 takes out a propane torch, hold the left mouse button to burn, with a wind-driven fire, tall dry grass and the "Burn the Ditch" quest, D-156,
 the real parcel boundary and (approximate) building footprints, and a ground
 plane textured with public NAIP aerial imagery as a stand-in for the real
 drone-derived orthomosaic (Phase 1). See
 [docs/implementation-plan.md](docs/implementation-plan.md).
+
+## Capture mode: telling an AI what to build
+
+The quickest way to ask for a change at an exact spot is to walk to it in the game.
+Press **X** for capture mode (a panel at the right lists its keys), then mark each thing:
+
+| Key | Does |
+| --- | --- |
+| **1 / 2 / 3** | Mark a **point** (one spot and the way you face: "a bench facing the pond"), a **path** ("a fence along here") or an **area** ("a garden bed"); a path or area in progress is finished first |
+| **Q** | Drop a point where you stand (a point item finishes at once) |
+| **5** | Auto-drop a path point every 5, 10, 25 or 50 ft as you walk, or off |
+| **Z** | Undo the last point |
+| **Enter** | Finish the item and type its note (the game pauses while you type) |
+| **4** | Note whatever is under the crosshair, by its scene node: "this gate swings the wrong way" |
+| **Backspace** | Delete the item being marked, or else the last finished one |
+| **6** | Save and copy now; **7** opens the captures folder |
+| **X** | Leave capture mode: it saves and copies everything marked |
+
+Walking, driving and looking work as usual. Each item gets a screenshot. Saving writes
+`capture.json`, `capture.md` and the screenshots to a new
+`captures/<date-time>/` folder in the game's user data (on Windows
+`%APPDATA%\Godot\app_userdata\Farm Explorer\captures`, on macOS
+`~/Library/Application Support/Godot/app_userdata/Farm Explorer/captures`), never the
+repo, and copies `capture.md` to the clipboard.
+
+Then paste it into a Claude Code session with what you want done. The Markdown stands on
+its own: one section per item with its type and note, its points as a table (x, ground y
+and z in game metres, the bearing you faced), each leg's length in feet and bearing, the
+total length and area, the nearest building corner in words ("12 ft W of Back Barn NW
+corner") and, for an object note, the node path and the surface hit. It ends with the
+folder path, so you can attach the screenshots too. A path's points are in order, ready
+to become a `Path3D` fence (`fence_path.gd`).
 
 ## Goals (priority order)
 
