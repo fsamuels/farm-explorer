@@ -1,6 +1,9 @@
 extends Node3D
 ## An outside light by a door (D-215): a small fixture on the wall and a warm,
-## unshadowed OmniLight3D that fades on as it gets dark. NightLights
+## unshadowed SpotLight3D, aimed out and down, that fades on as it gets dark.
+## A spot rather than an omni light because no light here casts shadows: an
+## omni would light the rooms behind the wall, while this cone (PITCH, ANGLE)
+## leaves out everything on the inside of the wall (test_night_lights.gd). NightLights
 ## (night_lights.gd) sets the level for every node in the `night_lit` group
 ## through set_night_level(); a lamp starts off.
 ##
@@ -14,16 +17,19 @@ extends Node3D
 enum Style { SCONCE, BARN }
 
 const WARM := Color(1.0, 0.8, 0.52)
-## Light energy and range when fully on.
-const ENERGY := {Style.SCONCE: 1.1, Style.BARN: 1.6}
-const RANGE := {Style.SCONCE: 5.5, Style.BARN: 8.0}
+## Light energy and range when fully on, how far below level the cone's axis
+## points (degrees) and the cone's half-angle (degrees).
+const ENERGY := {Style.SCONCE: 1.6, Style.BARN: 2.4}
+const RANGE := {Style.SCONCE: 7.0, Style.BARN: 10.0}
+const PITCH := {Style.SCONCE: 35.0, Style.BARN: 45.0}
+const ANGLE := {Style.SCONCE: 50.0, Style.BARN: 45.0}
 ## How bright the glowing lens looks when on.
 const LENS_GLOW := 4.0
 
 @export var style := Style.SCONCE
 
 var level := 0.0
-var _light: OmniLight3D
+var _light: SpotLight3D
 var _lens_material: StandardMaterial3D
 
 func _ready() -> void:
@@ -43,7 +49,7 @@ func _ready() -> void:
 		_box(Vector3(0.12, 0.18, 0.1), Vector3(0, 0.0, -0.06), _lens_material)  # glass
 		_box(Vector3(0.16, 0.05, 0.14), Vector3(0, 0.115, -0.06), dark)        # cap
 		_box(Vector3(0.06, 0.3, 0.02), Vector3(0, 0.0, -0.01), dark)           # back plate
-		light_at = Vector3(0, 0.0, -0.3)
+		light_at = Vector3(0, 0.0, -0.12)
 	else:
 		_box(Vector3(0.04, 0.04, 0.45), Vector3(0, 0.12, -0.22), dark)         # arm
 		_box(Vector3(0.04, 0.16, 0.04), Vector3(0, 0.04, -0.01), dark)         # wall mount
@@ -57,12 +63,16 @@ func _ready() -> void:
 		bulb.height = 0.1
 		_mesh(bulb, Vector3(0, 0.0, -0.45), _lens_material)
 		light_at = Vector3(0, -0.15, -0.5)
-	_light = OmniLight3D.new()
+	_light = SpotLight3D.new()
 	_light.name = "Light"
 	_light.position = light_at
+	# A spot shines along its -Z: tip it down from straight out.
+	_light.rotation_degrees.x = -PITCH[style]
 	_light.light_color = WARM
-	_light.omni_range = RANGE[style]
-	_light.omni_attenuation = 1.2
+	_light.spot_range = RANGE[style]
+	_light.spot_angle = ANGLE[style]
+	_light.spot_angle_attenuation = 0.8
+	_light.spot_attenuation = 1.2
 	_light.shadow_enabled = false
 	_light.visible = false
 	add_child(_light)

@@ -1,7 +1,8 @@
 extends CanvasLayer
 ## A slim heading bar across the top of the screen (D-216): the compass
 ## directions and degree ticks slide past a gold centre mark as you turn, with
-## the bearing you face written under the mark. It reads the camera, so it is
+## the bearing you face in a small box on the mark, inside the bar so the
+## toasts below (from 56 px) never cover it. It reads the camera, so it is
 ## right walking, in first or third person, and driving. It hides while the
 ## game is paused (the full map, the sky menu and other dialogs).
 ##
@@ -74,11 +75,19 @@ func _ready() -> void:
 	_readout.name = "Readout"
 	_readout.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_readout.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_readout.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_readout.offset_left = -40
-	_readout.offset_right = 40
-	_readout.offset_top = TOP + HEIGHT + 2
-	_readout.add_theme_font_size_override("font_size", FONT_SIZE - 2)
+	_readout.offset_left = -30
+	_readout.offset_right = 30
+	_readout.offset_top = TOP + 11
+	_readout.offset_bottom = TOP + HEIGHT - 3
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.04, 0.06, 0.1, 0.95)
+	box.border_color = GOLD
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(5)
+	_readout.add_theme_stylebox_override("normal", box)
+	_readout.add_theme_font_size_override("font_size", FONT_SIZE - 3)
 	_readout.add_theme_color_override("font_color", GOLD)
 	_readout.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 	_readout.add_theme_constant_override("outline_size", 4)
@@ -127,4 +136,3 @@ func _draw_bar() -> void:
 	# The centre mark: a gold notch pointing down into the strip.
 	var cx := size.x / 2.0
 	_bar.draw_colored_polygon(PackedVector2Array([Vector2(cx - 7, 0), Vector2(cx + 7, 0), Vector2(cx, 9)]), GOLD)
-	_bar.draw_line(Vector2(cx, 9), Vector2(cx, size.y), Color(GOLD, 0.8), 2.0)

@@ -262,6 +262,7 @@ func _build() -> void:
 	var by_wall := {}
 	for wall in WALLS:
 		by_wall[wall] = []
+	var lamps := []
 	for d: Dictionary in doors:
 		if open_walls.has(d.wall):
 			push_warning("building_shell: a door on the open %s wall is skipped" % d.wall)
@@ -278,7 +279,7 @@ func _build() -> void:
 		if sill > 0.0:
 			_add_sill_ramp(d.wall, c, w + 0.04, sill)
 		if String(d.get("lamp", "")) != "":
-			_add_lamp(d, c, w, h)
+			lamps.append([d, c, w, h])
 	for win: Dictionary in windows:
 		if open_walls.has(win.wall):
 			continue
@@ -286,6 +287,9 @@ func _build() -> void:
 		var w := float(win.width)
 		by_wall[win.wall].append({c = c, w = w, y0 = float(win.y0), y1 = float(win.y1)})
 		_add_window(win, c)
+	# Lamps last, so a sconce can step round every window and door on its wall.
+	for l in lamps:
+		_add_lamp(l[0], l[1], l[2], l[3], by_wall[l[0].wall])
 	for wall in WALLS:
 		if open_walls.has(wall):
 			continue
@@ -298,27 +302,45 @@ func _build() -> void:
 		add_to_group("night_lit")
 
 ## Where a door's lamp goes, in this frame: a sconce beside the door on its
-## right seen from outside, a barn light centred over it; both on the outside
-## face of the wall. Returns [position, yaw in degrees] (the lamp's -Z out).
-static func lamp_spot(wall: String, c: float, w: float, h: float, style: String, half_span: float) -> Array:
+## right seen from outside (stepping on past any window or door in
+## `openings`, each {c, w, y0, y1} along the same wall), a barn light centred
+## over it; both on the outside face of the wall. Returns [position, yaw in
+## degrees] (the lamp's -Z out).
+static func lamp_spot(wall: String, c: float, w: float, h: float, style: String, half_span: float, openings: Array = []) -> Array:
 	var spec: Dictionary = WALLS[wall]
 	var out: Vector3 = spec.out
 	var along := c
 	var y := h + BARN_LAMP_ABOVE
 	if style == "sconce":
-		along = c + float(spec.sign) * (w / 2.0 + SCONCE_GAP)
 		y = minf(SCONCE_Y, h - 0.2)
+		along = sconce_along(c + float(spec.sign) * (w / 2.0 + SCONCE_GAP), float(spec.sign), y, openings)
 	var pos := Vector3(along, y, out.z * half_span) if spec.along_x else Vector3(out.x * half_span, y, along)
 	# The lamp's local -Z points out of the wall.
 	var yaw := rad_to_deg(atan2(-out.x, -out.z))
 	return [pos, yaw]
 
-func _add_lamp(d: Dictionary, c: float, w: float, h: float) -> void:
+## A sconce's centre along the wall, starting at `along` and stepping in
+## direction `dir` past any opening whose span it would overlap at height `y`.
+static func sconce_along(along: float, dir: float, y: float, openings: Array) -> float:
+	const HALF := 0.1  # half the fixture's width, plus a little
+	for i in 8:
+		var moved := false
+		for o in openings:
+			if y + 0.2 < float(o.y0) or y - 0.2 > float(o.y1):
+				continue
+			if absf(along - float(o.c)) < float(o.w) / 2.0 + HALF:
+				along = float(o.c) + dir * (float(o.w) / 2.0 + SCONCE_GAP)
+				moved = true
+		if not moved:
+			break
+	return along
+
+func _add_lamp(d: Dictionary, c: float, w: float, h: float, openings: Array) -> void:
 	var style := String(d.lamp)
 	var spec: Dictionary = WALLS[d.wall]
 	# Just proud of the skin (and of a photo plane, which sits 2 cm out).
 	var half_span: float = (depth if spec.along_x else width) / 2.0 + 0.03
-	var spot := lamp_spot(d.wall, c, w, h, style, half_span)
+	var spot := lamp_spot(d.wall, c, w, h, style, half_span, openings)
 	var lamp := PorchLamp.new()
 	lamp.name = "Lamp_%s_%d" % [d.wall, get_child_count()]
 	lamp.style = PorchLamp.Style.BARN if style == "barn" else PorchLamp.Style.SCONCE

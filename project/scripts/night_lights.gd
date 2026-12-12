@@ -4,15 +4,18 @@ extends Node
 ##
 ## Follows TimeOfDay's lighting the way the cars' headlights do (D-112): the
 ## target level comes from the scene's sun energy (demand()), so it is full at
-## dusk and night, off at sunrise, day and sunset, and also comes on under a
-## dark storm. The level fades at FADE_PER_SECOND rather than snapping, and is
+## dusk and night, off at sunrise, day and sunset, and by day it stays off in
+## light cloud, drizzle and fog but comes on in rain, storms and heavy snow (and
+## part way in snow or heavy smoke). The level fades at FADE_PER_SECOND rather than snapping, and is
 ## handed to every node in the `night_lit` group through set_night_level():
 ## porch lamps, and the building shells that own lit windows.
 
 ## Sun energy at or above which everything is off, and at or below which it is
 ## fully on (day 1.0, sunset 1.1, dawn 0.8; dusk 0.25 and night 0.3 or less).
-const OFF_ABOVE := 0.75
-const ON_BELOW := 0.45
+## By day under weather: drizzle 0.59 and heavy fog 0.63 (off), snow 0.48 and
+## heavy smoke 0.45 (part on), heavy snow 0.33 and rain 0.25 (on).
+const OFF_ABOVE := 0.58
+const ON_BELOW := 0.35
 const FADE_PER_SECOND := 0.8
 
 @export var time_of_day_path: NodePath = ^"../TimeOfDay"
@@ -29,6 +32,9 @@ static func window_glow(v: float) -> float:
 	return 1.6 * clampf(v, 0.0, 1.0)
 
 func _ready() -> void:
+	# The sky menu pauses the game while it changes the time: keep fading, so
+	# picking Night there lights the lamps behind the menu.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	var tod := get_node_or_null(time_of_day_path)
 	if tod == null or not tod.has_signal("lighting_changed"):
 		return
